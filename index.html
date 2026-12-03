@@ -207,7 +207,7 @@ button { cursor: pointer; }
     let b, d, w2 = w;
     if (kind === "lupa") { b = 1; d = t; w2 = w + 1; }
     else if (kind === "ragu") { b = Math.max(1, b0); d = t + 1; }
-    else { b = Math.min(5, b0 + 1); d = t + INTERVAL[b]; }
+    else { b = Math.min(5, Math.max(2, b0 + 1)); d = t + INTERVAL[b]; }
     prog[card.id] = [b, d, n + 1, w2, Date.now()];
     lsSet(LS_PROG, prog); dirty.add(card.course); scheduleSync();
   }
@@ -290,7 +290,7 @@ button { cursor: pointer; }
     } else {
       box.appendChild(answerBlock(card));
       acts.classList.add("three");
-      [["lupa", "Lupa", "1 · ulang sesi ini"], ["ragu", "Ragu", "2 · besok"], ["ingat", "Ingat", "3 · " + (INTERVAL[Math.min(5, P(card.id)[0] + 1)] || 1) + " hari"]].forEach(([k, label, sub]) => {
+      [["lupa", "Lupa", "1 · ulang sesi ini"], ["ragu", "Ragu", "2 · besok"], ["ingat", "Ingat", "3 · " + INTERVAL[Math.min(5, Math.max(2, P(card.id)[0] + 1))] + " hari"]].forEach(([k, label, sub]) => {
         const b = el("button", "btn " + k); b.append(label); b.appendChild(el("small", null, sub)); b.addEventListener("click", () => answer(k)); acts.appendChild(b);
       });
     }
