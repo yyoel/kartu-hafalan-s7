@@ -1,0 +1,463 @@
+<title>Kartu Hafalan S7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one study column (max 720px) under a sticky course + mode bar; the card is the stage, highlighter marks the answer. */
+:root {
+  --bg: #eef2f8; --surface: #ffffff; --surface-2: #f6f8fc; --ink: #17223a; --ink-2: #4b5772; --line: #d6dde9;
+  --accent: #2b55c7; --accent-ink: #ffffff; --accent-soft: #e3eafb;
+  --mark: #ffe45a; --mark-ink: #17223a;
+  --good: #1d7f47; --good-bg: #e2f4e9; --warn: #9a6512; --warn-bg: #fbf0d7; --bad: #b4400f; --bad-bg: #fce6dc;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e131b; --surface: #161d28; --surface-2: #1c2431; --ink: #e6ebf3; --ink-2: #a2adc1; --line: #2b3546;
+  --accent: #82a5ff; --accent-ink: #0e131b; --accent-soft: #1f2b44;
+  --mark: #f3d43c; --mark-ink: #141821;
+  --good: #57c98b; --good-bg: #13301f; --warn: #e6b452; --warn-bg: #33280f; --bad: #f28b63; --bad-bg: #3a1c12;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e131b; --surface: #161d28; --surface-2: #1c2431; --ink: #e6ebf3; --ink-2: #a2adc1; --line: #2b3546;
+  --accent: #82a5ff; --accent-ink: #0e131b; --accent-soft: #1f2b44;
+  --mark: #f3d43c; --mark-ink: #141821;
+  --good: #57c98b; --good-bg: #13301f; --warn: #e6b452; --warn-bg: #33280f; --bad: #f28b63; --bad-bg: #3a1c12;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 40px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* top bar */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 14px 10px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: -0.01em; }
+.brand h1 span { background: var(--mark); color: var(--mark-ink); padding: 0 6px; border-radius: 5px; }
+.brand small { color: var(--ink-2); font-size: 12.5px; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip .mono { font-size: 12px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+.tab { border: 0; background: transparent; border-radius: 9px; padding: 7px 6px; font-weight: 700; font-size: 14px; color: var(--ink-2); }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+/* stats */
+.stats { display: flex; flex-direction: column; gap: 8px; }
+.stat-line { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-2); }
+.stat-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--line); gap: 2px; }
+.bar i { display: block; height: 100%; }
+.bar .b-new { background: var(--line); } .bar .b-learn { background: var(--warn); } .bar .b-young { background: var(--accent); } .bar .b-hafal { background: var(--good); }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+
+/* card */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: flex; flex-direction: column; gap: 16px; min-height: 260px; }
+.meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); }
+.code { font-family: var(--font-mono); font-weight: 600; font-size: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; color: var(--ink); }
+.topic { border-radius: 999px; padding: 1px 9px; background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.flag { border-radius: 999px; padding: 1px 9px; background: var(--warn-bg); color: var(--warn); font-weight: 700; }
+.boxdots { margin-left: auto; display: inline-flex; gap: 3px; } .boxdots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: block; } .boxdots i.on { background: var(--good); }
+.cue { font-family: var(--font-display); font-size: clamp(19px, 4.6vw, 24px); font-weight: 700; line-height: 1.35; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.answer { border-top: 1px dashed var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.answer .label { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-weight: 700; }
+.answer .text { font-size: clamp(18px, 4.2vw, 21px); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.answer .text mark { background: linear-gradient(transparent 12%, var(--mark) 12%, var(--mark) 88%, transparent 88%); color: var(--mark-ink); padding: 0 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.answer .ref { font-size: 13px; color: var(--ink-2); }
+.note { font-size: 13px; color: var(--warn); background: var(--warn-bg); border-radius: 10px; padding: 8px 10px; }
+.actions { display: grid; gap: 8px; margin-top: auto; }
+.actions.three { grid-template-columns: repeat(3, 1fr); }
+.btn { border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 12px 10px; font-weight: 700; font-size: 15px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.btn small { font-weight: 500; font-size: 11.5px; color: var(--ink-2); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary small { color: inherit; opacity: .8; }
+.btn.lupa { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.btn.ragu { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.btn.ingat { background: var(--good-bg); color: var(--good); border-color: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+.hint { font-size: 12.5px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.kbd { font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
+
+/* quiz */
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 11px 12px; font-weight: 600; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; overflow-wrap: anywhere; }
+.opt .k { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink-2); border: 1px solid var(--line); border-radius: 6px; text-align: center; padding: 1px 0; }
+.opt.right { background: var(--good-bg); border-color: var(--good); color: var(--ink); }
+.opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--ink); }
+.feedback { font-weight: 700; font-size: 14px; }
+.feedback.ok { color: var(--good); } .feedback.no { color: var(--bad); }
+
+/* list */
+.tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tools input[type="search"] { flex: 1 1 220px; min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 12px; }
+.group { display: flex; flex-direction: column; gap: 6px; }
+.group h2 { margin: 10px 0 2px; font-family: var(--font-display); font-size: 15px; font-weight: 800; display: flex; gap: 8px; align-items: baseline; }
+.group h2 small { font-weight: 600; color: var(--ink-2); font-size: 12px; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; display: grid; grid-template-columns: 52px 1fr; gap: 4px 10px; }
+.item .no { font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); padding-top: 2px; }
+.item .q { font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.item .a { grid-column: 2; font-weight: 700; overflow-wrap: anywhere; }
+.item .a mark { background: linear-gradient(transparent 55%, var(--mark) 55%); color: var(--ink); padding: 0 2px; }
+.item .st { font-size: 11px; font-weight: 700; }
+.empty { text-align: center; color: var(--ink-2); padding: 28px 12px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.empty h3 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: 19px; }
+
+/* footer */
+.foot { display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 14px; }
+.foot .row { align-items: center; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.danger { color: var(--bad); }
+.tips { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; font-size: 14px; }
+.tips summary { font-weight: 700; cursor: pointer; }
+.tips ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+@media (prefers-reduced-motion: no-preference) { .card { animation: rise .18s ease-out; } @keyframes rise { from { transform: translateY(4px); opacity: .6; } to { transform: none; opacity: 1; } } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1><span>Kartu Hafalan</span> S7</h1><small>Latihan soal 2026.2 · 482 kartu</small></div>
+    <div class="row" id="courses" role="group" aria-label="Pilih mata kuliah"></div>
+    <div class="tabs" role="tablist" aria-label="Mode belajar">
+      <button class="tab" role="tab" id="tab-kartu" data-mode="kartu">Kartu</button>
+      <button class="tab" role="tab" id="tab-kuis" data-mode="kuis">Kuis</button>
+      <button class="tab" role="tab" id="tab-ringkas" data-mode="ringkas">Ringkasan</button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Progres">
+    <div class="stat-line" id="statline"></div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="legend"><span style="--c: var(--good)">Hafal</span><span style="--c: var(--accent)">Mulai ingat</span><span style="--c: var(--warn)">Sering lupa</span><span style="--c: var(--line)">Belum dilihat</span></div>
+  </section>
+
+  <main id="view" aria-live="polite"></main>
+
+  <details class="tips">
+    <summary>Cara menghafal cepat</summary>
+    <ul>
+      <li>Baca petunjuk, <b>jawab dulu di kepala</b>, baru buka jawaban. Mengingat sendiri jauh lebih menempel daripada membaca ulang.</li>
+      <li>Nilai jujur: <b>Lupa</b> muncul lagi di sesi ini, <b>Ragu</b> besok, <b>Ingat</b> makin jarang (1 → 3 → 7 → 16 hari).</li>
+      <li>Hafalkan <b>isi jawaban</b>, bukan hurufnya. Di ujian asli urutan pilihan bisa diacak.</li>
+      <li>15–20 menit per hari lebih efektif daripada maraton sehari sebelum ujian. Pakai Kuis untuk menguji diri, Ringkasan untuk membaca cepat.</li>
+      <li>Kartu bertanda ⚠️ jawabannya kurang pasti. Cocokkan dengan modul (BMP).</li>
+      <li>Di iPhone: buka lewat ikon di <b>Layar Utama</b> (Bagikan → Tambah ke Layar Utama). Progres tersimpan di perangkat ini; jangan hapus data situs Safari.</li>
+    </ul>
+  </details>
+
+  <footer class="foot">
+    <div id="sync">Progres disimpan di browser ini.</div>
+    <div class="row" id="resetrow"><button class="linkbtn danger" id="reset">Atur ulang progres…</button></div>
+  </footer>
+</div>
+
+<script id="data" type="application/json">/*__DATA__*/</script>
+<script>
+(function () {
+  "use strict";
+  const COURSES = { EMBS4101: "Pengantar Manajemen", STSI4402: "Tata Kelola TI", STSI4403: "Audit SI", STSI4409: "Data Warehouse" };
+  const RAW = JSON.parse(document.getElementById("data").textContent);
+  const CARDS = RAW.map(r => ({ id: r[0] + "-" + r[1], course: r[0], no: r[1], topic: r[2], cue: r[3], ans: r[4], letter: r[5], flag: !!r[6] }));
+  const BY_ID = new Map(CARDS.map(c => [c.id, c]));
+  const INTERVAL = [0, 0, 1, 3, 7, 16];
+  const NEW_PER_SESSION = 25;
+  const LS_PROG = "kh-s7-progress-v1", LS_PREF = "kh-s7-prefs-v1";
+
+  const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
+  const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } };
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const clean = s => s.replace(/\s*\((bukan|soal|ulang)[^)]*\)\s*$/i, "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+
+  // progress: id -> [box, dueDay, seen, wrong, timestamp]
+  let prog = lsGet(LS_PROG) || {};
+  const prefs = Object.assign({ course: "ALL", mode: "kartu" }, lsGet(LS_PREF) || {});
+  const P = id => prog[id] || [0, 0, 0, 0, 0];
+  const dirty = new Set();
+
+  function rate(card, kind) {
+    const [b0, , n, w] = P(card.id); const t = today();
+    let b, d, w2 = w;
+    if (kind === "lupa") { b = 1; d = t; w2 = w + 1; }
+    else if (kind === "ragu") { b = Math.max(1, b0); d = t + 1; }
+    else { b = Math.min(5, b0 + 1); d = t + INTERVAL[b]; }
+    prog[card.id] = [b, d, n + 1, w2, Date.now()];
+    lsSet(LS_PROG, prog); dirty.add(card.course); scheduleSync();
+  }
+
+  const scope = () => prefs.course === "ALL" ? CARDS : CARDS.filter(c => c.course === prefs.course);
+
+  // ---------- header
+  const coursesEl = document.getElementById("courses");
+  function renderCourses() {
+    coursesEl.textContent = "";
+    [["ALL", "Semua"]].concat(Object.keys(COURSES).map(k => [k, k])).forEach(([k, label]) => {
+      const b = el("button", "chip"); b.type = "button"; b.setAttribute("aria-pressed", String(prefs.course === k));
+      if (k === "ALL") b.textContent = label; else { const m = el("span", "mono", label); b.appendChild(m); b.title = COURSES[k]; }
+      b.addEventListener("click", () => { prefs.course = k; lsSet(LS_PREF, prefs); session = null; quizState = null; renderAll(); });
+      coursesEl.appendChild(b);
+    });
+  }
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { prefs.mode = t.dataset.mode; lsSet(LS_PREF, prefs); renderAll(); }));
+
+  function renderStats() {
+    const cs = scope(), t = today();
+    let hafal = 0, young = 0, learn = 0, fresh = 0, due = 0;
+    cs.forEach(c => { const [b, d] = P(c.id); if (b === 0) fresh++; else { if (d <= t) due++; if (b >= 3) hafal++; else if (b === 2) young++; else learn++; } });
+    const sl = document.getElementById("statline"); sl.textContent = "";
+    [["Hafal", hafal + " / " + cs.length], ["Jatuh tempo", due], ["Belum dilihat", fresh]].forEach(([k, v]) => {
+      const s = el("span"); s.append(k + " "); s.appendChild(el("b", null, String(v))); sl.appendChild(s);
+    });
+    const bar = document.getElementById("bar"); bar.textContent = "";
+    [["b-hafal", hafal], ["b-young", young], ["b-learn", learn], ["b-new", fresh]].forEach(([cls, v]) => { if (v) { const i = el("i", cls); i.style.flex = String(v); bar.appendChild(i); } });
+  }
+
+  // ---------- flashcards
+  let session = null; // {queue: [ids], revealed: bool, done: n}
+  function buildSession(extraNew) {
+    const t = today(), cs = scope();
+    const due = cs.filter(c => { const [b, d] = P(c.id); return b > 0 && d <= t; }).sort((a, b) => P(a.id)[1] - P(b.id)[1] || P(a.id)[0] - P(b.id)[0]);
+    const fresh = cs.filter(c => P(c.id)[0] === 0).slice(0, extraNew || NEW_PER_SESSION);
+    session = { queue: due.concat(fresh).map(c => c.id), revealed: false, done: 0 };
+  }
+  function cramSession() { session = { queue: shuffle(scope().map(c => c.id)).slice(0, 20), revealed: false, done: 0, cram: true }; }
+
+  function metaRow(card) {
+    const m = el("div", "meta");
+    m.appendChild(el("span", "code", card.course)); m.appendChild(el("span", "mono", "No. " + card.no));
+    m.appendChild(el("span", "topic", card.topic));
+    if (card.flag) m.appendChild(el("span", "flag", "⚠️ cek modul"));
+    const dots = el("span", "boxdots"); dots.setAttribute("aria-label", "Kotak " + P(card.id)[0] + " dari 5");
+    for (let i = 1; i <= 5; i++) dots.appendChild(el("i", i <= P(card.id)[0] ? "on" : ""));
+    m.appendChild(dots); return m;
+  }
+  function answerBlock(card) {
+    const a = el("div", "answer");
+    a.appendChild(el("div", "label", "Jawaban"));
+    const tx = el("div", "text"); tx.appendChild(el("mark", null, card.ans)); a.appendChild(tx);
+    a.appendChild(el("div", "ref", "Di latihan: pilihan " + card.letter + " · urutan pilihan di ujian bisa berbeda"));
+    if (card.flag) a.appendChild(el("div", "note", "Jawaban ini kurang pasti. Alasannya ada di bagian Catatan file jawaban " + card.course + "; cocokkan dengan modul."));
+    return a;
+  }
+
+  function renderKartu(view) {
+    if (!session) buildSession();
+    if (!session.queue.length) {
+      const freshLeft = scope().filter(c => P(c.id)[0] === 0).length;
+      const box = el("div", "card empty");
+      box.appendChild(el("h3", null, session.done ? "Sesi selesai. Mantap!" : "Tidak ada kartu jatuh tempo"));
+      box.appendChild(el("p", null, session.done ? session.done + " kartu dilatih. Kartu yang diingat akan muncul lagi sesuai jadwal." : "Semua kartu di pilihan ini sudah dilatih untuk hari ini."));
+      const acts = el("div", "row");
+      if (freshLeft) { const b = el("button", "btn primary", "Tambah " + Math.min(NEW_PER_SESSION, freshLeft) + " kartu baru"); b.addEventListener("click", () => { buildSession(NEW_PER_SESSION); renderAll(); }); acts.appendChild(b); }
+      const c = el("button", "btn", "Latihan acak 20 kartu"); c.addEventListener("click", () => { cramSession(); renderAll(); }); acts.appendChild(c);
+      box.appendChild(acts); view.appendChild(box); return;
+    }
+    const card = BY_ID.get(session.queue[0]);
+    const box = el("article", "card");
+    box.appendChild(metaRow(card));
+    box.appendChild(el("p", "cue", card.cue));
+    const acts = el("div", "actions");
+    if (!session.revealed) {
+      const b = el("button", "btn primary"); b.id = "reveal"; b.append("Lihat jawaban"); b.appendChild(el("small", null, "Jawab dulu di kepala · Spasi"));
+      b.addEventListener("click", reveal); acts.appendChild(b);
+    } else {
+      box.appendChild(answerBlock(card));
+      acts.classList.add("three");
+      [["lupa", "Lupa", "1 · ulang sesi ini"], ["ragu", "Ragu", "2 · besok"], ["ingat", "Ingat", "3 · " + (INTERVAL[Math.min(5, P(card.id)[0] + 1)] || 1) + " hari"]].forEach(([k, label, sub]) => {
+        const b = el("button", "btn " + k); b.append(label); b.appendChild(el("small", null, sub)); b.addEventListener("click", () => answer(k)); acts.appendChild(b);
+      });
+    }
+    box.appendChild(acts);
+    view.appendChild(box);
+    const h = el("div", "hint");
+    h.appendChild(el("span", null, (session.cram ? "Latihan acak · " : "") + "Sisa di sesi: " + session.queue.length));
+    h.appendChild(el("span", null, "Sudah dilatih: " + session.done));
+    view.appendChild(h);
+  }
+  function reveal() { if (session && session.queue.length && !session.revealed) { session.revealed = true; renderAll(); const f = document.querySelector(".btn.ingat"); if (f && !matchMedia("(hover: none)").matches) f.focus(); } }
+  function answer(kind) {
+    if (!session || !session.revealed) return;
+    const id = session.queue.shift(); const card = BY_ID.get(id);
+    rate(card, kind); session.done++; session.revealed = false;
+    if (kind === "lupa") session.queue.splice(Math.min(3, session.queue.length), 0, id);
+    renderAll();
+    const r = document.getElementById("reveal"); if (r && !matchMedia("(hover: none)").matches) r.focus();
+  }
+
+  // ---------- quiz
+  let quizState = null; // {card, options, picked, score, total}
+  function nextQuestion(keepScore) {
+    const cs = scope();
+    const weighted = cs.map(c => ({ c, w: 1 + (5 - P(c.id)[0]) * 2 + P(c.id)[3] }));
+    let total = weighted.reduce((s, x) => s + x.w, 0), r = Math.random() * total, card = weighted[0].c;
+    for (const x of weighted) { r -= x.w; if (r <= 0) { card = x.c; break; } }
+    const right = clean(card.ans);
+    const pool = CARDS.filter(c => c.course === card.course && c.id !== card.id);
+    const same = shuffle(pool.filter(c => c.topic === card.topic)), other = shuffle(pool.filter(c => c.topic !== card.topic));
+    const opts = [right];
+    for (const c of same.concat(other)) { const t = clean(c.ans); if (!opts.some(o => o.toLowerCase() === t.toLowerCase())) opts.push(t); if (opts.length === 4) break; }
+    quizState = { card, options: shuffle(opts), right, picked: null, score: keepScore ? quizState.score : 0, total: keepScore ? quizState.total : 0 };
+  }
+  function renderKuis(view) {
+    if (!quizState) nextQuestion(false);
+    const q = quizState, card = q.card;
+    const box = el("article", "card");
+    box.appendChild(metaRow(card));
+    box.appendChild(el("p", "cue", card.cue));
+    const list = el("div", "opts");
+    q.options.forEach((o, i) => {
+      const b = el("button", "opt"); b.type = "button";
+      b.appendChild(el("span", "k", String(i + 1))); b.appendChild(el("span", null, o));
+      if (q.picked != null) { b.disabled = true; if (o === q.right) b.classList.add("right"); else if (i === q.picked) b.classList.add("wrong"); }
+      b.addEventListener("click", () => pick(i)); list.appendChild(b);
+    });
+    box.appendChild(list);
+    if (q.picked != null) {
+      const ok = q.options[q.picked] === q.right;
+      box.appendChild(el("div", "feedback " + (ok ? "ok" : "no"), ok ? "Benar! (pilihan " + card.letter + " di latihan)" : "Belum tepat. Jawaban: " + card.ans));
+      if (card.flag) box.appendChild(el("div", "note", "Jawaban ini kurang pasti; cocokkan dengan modul."));
+      const acts = el("div", "actions"); const n = el("button", "btn primary"); n.id = "next"; n.append("Soal berikutnya"); n.appendChild(el("small", null, "Enter"));
+      n.addEventListener("click", () => { nextQuestion(true); renderAll(); const f = document.querySelector(".opt"); if (f && !matchMedia("(hover: none)").matches) f.focus(); });
+      acts.appendChild(n); box.appendChild(acts);
+    }
+    view.appendChild(box);
+    const h = el("div", "hint");
+    h.appendChild(el("span", null, "Skor sesi: " + q.score + " / " + q.total));
+    h.appendChild(el("span", null, "Pilihan kuis diambil dari jawaban soal lain di mata kuliah yang sama"));
+    view.appendChild(h);
+  }
+  function pick(i) {
+    const q = quizState; if (!q || q.picked != null) return;
+    q.picked = i; q.total++; const ok = q.options[i] === q.right; if (ok) q.score++;
+    rate(q.card, ok ? "ingat" : "lupa");
+    renderAll(); const n = document.getElementById("next"); if (n && !matchMedia("(hover: none)").matches) n.focus();
+  }
+
+  // ---------- summary list
+  let listFilter = { q: "", only: "all" };
+  function renderRingkas(view) {
+    const tools = el("div", "tools");
+    const s = el("input"); s.type = "search"; s.id = "search"; s.placeholder = "Cari kata kunci (mis. COSO, heuristik, OLAP)…"; s.value = listFilter.q; s.setAttribute("aria-label", "Cari kartu");
+    s.addEventListener("input", () => { listFilter.q = s.value; drawList(); });
+    tools.appendChild(s);
+    [["all", "Semua"], ["weak", "Belum hafal"], ["flag", "⚠️ saja"]].forEach(([k, label]) => {
+      const b = el("button", "chip", label); b.type = "button"; b.setAttribute("aria-pressed", String(listFilter.only === k));
+      b.addEventListener("click", () => { listFilter.only = k; renderAll(); const f = document.getElementById("search"); if (f && listFilter.q) f.focus(); });
+      tools.appendChild(b);
+    });
+    view.appendChild(tools);
+    const out = el("div"); out.id = "list"; view.appendChild(out);
+    drawList();
+  }
+  function drawList() {
+    const out = document.getElementById("list"); if (!out) return; out.textContent = "";
+    const q = listFilter.q.trim().toLowerCase();
+    const cs = scope().filter(c => (listFilter.only !== "flag" || c.flag) && (listFilter.only !== "weak" || P(c.id)[0] < 3) && (!q || (c.cue + " " + c.ans + " " + c.topic).toLowerCase().includes(q)));
+    if (!cs.length) { const e = el("div", "empty"); e.appendChild(el("h3", null, "Tidak ada kartu yang cocok")); e.appendChild(el("p", null, "Coba kata kunci lain atau ganti filter.")); out.appendChild(e); return; }
+    const groups = new Map();
+    cs.forEach(c => { const k = c.course + " · " + c.topic; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
+    [...groups.keys()].sort().forEach(k => {
+      const g = el("section", "group"); const h = el("h2", null, k.split(" · ")[1]); h.appendChild(el("small", "mono", k.split(" · ")[0] + " · " + groups.get(k).length)); g.appendChild(h);
+      groups.get(k).sort((a, b) => a.no - b.no).forEach(c => {
+        const it = el("div", "item");
+        it.appendChild(el("div", "no", "No." + c.no + (c.flag ? " ⚠️" : "")));
+        it.appendChild(el("div", "q", c.cue));
+        const a = el("div", "a"); a.appendChild(el("mark", null, c.ans)); a.append(" "); a.appendChild(el("span", "st mono", "(" + c.letter + ")")); it.appendChild(a);
+        g.appendChild(it);
+      });
+      out.appendChild(g);
+    });
+  }
+
+  // ---------- render
+  function renderAll() {
+    renderCourses(); renderStats();
+    document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.mode === prefs.mode)));
+    const view = document.getElementById("view"); view.textContent = "";
+    if (prefs.mode === "kuis") renderKuis(view); else if (prefs.mode === "ringkas") renderRingkas(view); else renderKartu(view);
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (prefs.mode === "kartu" && session) {
+      if ((e.key === " " || e.key === "Enter") && !session.revealed && session.queue.length) { e.preventDefault(); reveal(); }
+      else if (session.revealed && ["1", "2", "3"].includes(e.key)) { e.preventDefault(); answer({ 1: "lupa", 2: "ragu", 3: "ingat" }[e.key]); }
+    } else if (prefs.mode === "kuis" && quizState) {
+      if (quizState.picked == null && ["1", "2", "3", "4"].includes(e.key) && quizState.options[+e.key - 1]) { e.preventDefault(); pick(+e.key - 1); }
+      else if (quizState.picked != null && e.key === "Enter" && document.activeElement?.id !== "next") { e.preventDefault(); document.getElementById("next")?.click(); }
+    }
+  });
+
+  // reset with in-page confirmation
+  const resetRow = document.getElementById("resetrow");
+  function drawReset(confirming) {
+    resetRow.textContent = "";
+    if (!confirming) { const b = el("button", "linkbtn danger", "Atur ulang progres…"); b.id = "reset"; b.addEventListener("click", () => drawReset(true)); resetRow.appendChild(b); return; }
+    resetRow.appendChild(el("span", null, "Hapus progres " + (prefs.course === "ALL" ? "semua mata kuliah" : prefs.course) + "? Tidak bisa dibatalkan. "));
+    const y = el("button", "linkbtn danger", "Ya, hapus"); y.addEventListener("click", () => {
+      scope().forEach(c => { if (prog[c.id]) { prog[c.id] = [0, 0, 0, 0, Date.now()]; dirty.add(c.course); } });
+      lsSet(LS_PROG, prog); scheduleSync(); session = null; quizState = null; drawReset(false); renderAll();
+    });
+    const n = el("button", "linkbtn", "Batal"); n.addEventListener("click", () => drawReset(false));
+    resetRow.appendChild(y); resetRow.append(" · "); resetRow.appendChild(n);
+  }
+  drawReset(false);
+
+  // ---------- account sync (db capability); browser storage stays the fallback
+  const syncEl = document.getElementById("sync");
+  let db = null, uid = null, syncTimer = null, writing = false;
+  const remoteSeen = {};
+  function setSync(text) { syncEl.textContent = text; }
+  function packCourse(course) { const cards = {}; CARDS.forEach(c => { if (c.course === course && prog[c.id]) cards[String(c.no)] = prog[c.id]; }); return { v: 1, cards }; }
+  function scheduleSync() { if (!db || !uid) return; clearTimeout(syncTimer); syncTimer = setTimeout(flush, 2500); }
+  async function flush() {
+    if (!db || !uid || writing) { if (writing) scheduleSync(); return; }
+    writing = true;
+    try {
+      for (const course of [...dirty]) { dirty.delete(course); await db.collection("data/users/" + uid).doc(course).set(packCourse(course)); }
+      setSync("Progres tersimpan di akun Anda dan tersinkron antar perangkat.");
+    } catch (e) { setSync("Gagal menyimpan ke akun (" + (e && e.code || "error") + "). Progres tetap tersimpan di browser ini."); }
+    writing = false;
+  }
+  function mergeRemote(course, data) {
+    const cards = (data && data.cards) || {}; let changed = false, localNewer = false;
+    Object.keys(cards).forEach(no => {
+      const id = course + "-" + no, r = cards[no]; if (!BY_ID.has(id) || !Array.isArray(r)) return;
+      const l = prog[id]; if (!l || (r[4] || 0) > (l[4] || 0)) { prog[id] = r; changed = true; }
+    });
+    CARDS.forEach(c => { if (c.course !== course || !prog[c.id]) return; const r = cards[String(c.no)]; if (!r || (prog[c.id][4] || 0) > (r[4] || 0)) localNewer = true; });
+    if (changed) { lsSet(LS_PROG, prog); renderStats(); }
+    if (localNewer) { dirty.add(course); scheduleSync(); }
+  }
+  async function connect() {
+    const c = window.claude; if (!c || typeof c.use !== "function") return;
+    try {
+      const [dbx, user] = await Promise.all([c.use("db"), c.use("user")]);
+      if (!dbx || !user) return;
+      uid = await user.id(); if (!uid) return; db = dbx;
+      setSync("Menyambung ke akun…");
+      let answered = 0;
+      const timer = setTimeout(() => { if (answered < Object.keys(COURSES).length) setSync("Penyimpanan akun belum tersambung. Progres tetap tersimpan di browser ini."); }, 10000);
+      Object.keys(COURSES).forEach(course => {
+        db.collection("data/users/" + uid).doc(course).onSnapshot(snap => {
+          if (!remoteSeen[course] && !(snap.metadata && snap.metadata.fromCache)) { remoteSeen[course] = true; answered++; if (answered === Object.keys(COURSES).length) { clearTimeout(timer); setSync("Progres tersimpan di akun Anda dan tersinkron antar perangkat."); } }
+          mergeRemote(course, snap.exists ? snap.data() : null);
+        }, err => { clearTimeout(timer); setSync("Sinkron akun tidak tersedia (" + (err && err.code || "error") + "). Progres disimpan di browser ini."); });
+      });
+    } catch (e) { /* stay local */ }
+  }
+
+  renderAll();
+  connect();
+})();
+</script>
