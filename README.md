@@ -3,6 +3,7 @@
 Flashcards with spaced repetition, a quick quiz and a searchable summary for 482 multiple-choice practice questions
 from four Universitas Terbuka semester-7 courses (EMBS4101, STSI4402, STSI4403, STSI4409).
 Each card is a short cue paraphrasing the question, plus the answer text.
+It also has 41 essay recall cards (STDA4101, STSI4208): the key points of each essay answer plus a mnemonic.
 
 Live page: https://yyoel.github.io/kartu-hafalan-s7/
 
@@ -15,7 +16,7 @@ Live page: https://yyoel.github.io/kartu-hafalan-s7/
 
 ## Build
 
-`index.html` is generated. Edit `src/cards.json` (rows of `[course, no, topic, cue, answer, letter, flag]`)
+`index.html` is generated. Edit `src/cards.json` (rows of `[course, no, topic, cue, answer, letter, flag]`; essay rows have an empty letter plus `mnemonic, ref`)
 or `src/template.html`, then run:
 
 ```bash

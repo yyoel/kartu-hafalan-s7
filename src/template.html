@@ -74,6 +74,9 @@ button { cursor: pointer; }
 .answer .text { font-size: clamp(18px, 4.2vw, 21px); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .answer .text mark { background: linear-gradient(transparent 12%, var(--mark) 12%, var(--mark) 88%, transparent 88%); color: var(--mark-ink); padding: 0 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .answer .ref { font-size: 13px; color: var(--ink-2); }
+.answer .lines { white-space: pre-line; font-size: 16px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.mn { font-size: 14px; color: var(--ink-2); } .mn mark { background: linear-gradient(transparent 12%, var(--mark) 12%, var(--mark) 88%, transparent 88%); color: var(--mark-ink); padding: 0 3px; font-weight: 700; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.item .a.lines { white-space: pre-line; font-weight: 600; font-size: 14px; }
 .note { font-size: 13px; color: var(--warn); background: var(--warn-bg); border-radius: 10px; padding: 8px 10px; }
 .actions { display: grid; gap: 8px; margin-top: auto; }
 .actions.three { grid-template-columns: repeat(3, 1fr); }
@@ -125,7 +128,7 @@ button { cursor: pointer; }
 
 <div class="wrap">
   <header class="top">
-    <div class="brand"><h1><span>Kartu Hafalan</span> S7</h1><small>Latihan soal 2026.2 · 482 kartu</small></div>
+    <div class="brand"><h1><span>Kartu Hafalan</span> S7</h1><small id="subtitle">Latihan soal 2026.2</small></div>
     <div class="row" id="courses" role="group" aria-label="Pilih mata kuliah"></div>
     <div class="tabs" role="tablist" aria-label="Mode belajar">
       <button class="tab" role="tab" id="tab-kartu" data-mode="kartu">Kartu</button>
@@ -151,6 +154,7 @@ button { cursor: pointer; }
       <li>15–20 menit per hari lebih efektif daripada maraton sehari sebelum ujian. Pakai Kuis untuk menguji diri, Ringkasan untuk membaca cepat.</li>
       <li>Kartu bertanda ⚠️ jawabannya kurang pasti. Cocokkan dengan modul (BMP).</li>
       <li>Di iPhone: buka lewat ikon di <b>Layar Utama</b> (Bagikan → Tambah ke Layar Utama). Progres tersimpan di perangkat ini; jangan hapus data situs Safari.</li>
+      <li>Esai: hafalkan <b>kerangka</b> dan <b>jembatan keledai</b>, bukan kalimat utuh. Sebutkan poinnya dulu, buka kartu, lalu sesekali tulis ulang kerangka satu soal di kertas tanpa melihat dan cocokkan.</li>
     </ul>
   </details>
 
@@ -164,9 +168,10 @@ button { cursor: pointer; }
 <script>
 (function () {
   "use strict";
-  const COURSES = { EMBS4101: "Pengantar Manajemen", STSI4402: "Tata Kelola TI", STSI4403: "Audit SI", STSI4409: "Data Warehouse" };
+  const COURSES = { EMBS4101: "Pengantar Manajemen", STSI4402: "Tata Kelola TI", STSI4403: "Audit SI", STSI4409: "Data Warehouse", STDA4101: "Pengantar Sains Data (esai)", STSI4208: "Analisis & Perancangan Sistem (esai)" };
   const RAW = JSON.parse(document.getElementById("data").textContent);
-  const CARDS = RAW.map(r => ({ id: r[0] + "-" + r[1], course: r[0], no: r[1], topic: r[2], cue: r[3], ans: r[4], letter: r[5], flag: !!r[6] }));
+  const CARDS = RAW.map(r => ({ id: r[0] + "-" + r[1], course: r[0], no: r[1], topic: r[2], cue: r[3], ans: r[4], letter: r[5], flag: !!r[6], mn: r[7] || "", ref: r[8] || "", essay: !r[5] }));
+  document.getElementById("subtitle").textContent = "Latihan soal 2026.2 · " + CARDS.filter(c => !c.essay).length + " pilihan ganda + " + CARDS.filter(c => c.essay).length + " kartu esai";
   const BY_ID = new Map(CARDS.map(c => [c.id, c]));
   const INTERVAL = [0, 0, 1, 3, 7, 16];
   const NEW_PER_SESSION = 25;
@@ -234,7 +239,7 @@ button { cursor: pointer; }
 
   function metaRow(card) {
     const m = el("div", "meta");
-    m.appendChild(el("span", "code", card.course)); m.appendChild(el("span", "mono", "No. " + card.no));
+    m.appendChild(el("span", "code", card.course)); m.appendChild(el("span", "mono", (card.essay ? "Esai " : "No. ") + card.no));
     m.appendChild(el("span", "topic", card.topic));
     if (card.flag) m.appendChild(el("span", "flag", "⚠️ cek modul"));
     const dots = el("span", "boxdots"); dots.setAttribute("aria-label", "Kotak " + P(card.id)[0] + " dari 5");
@@ -243,6 +248,13 @@ button { cursor: pointer; }
   }
   function answerBlock(card) {
     const a = el("div", "answer");
+    if (card.essay) {
+      a.appendChild(el("div", "label", "Poin jawaban"));
+      a.appendChild(el("div", "lines", card.ans));
+      if (card.mn) { const m = el("div", "mn"); m.append("Jembatan keledai: "); m.appendChild(el("mark", null, card.mn)); a.appendChild(m); }
+      a.appendChild(el("div", "ref", "Esai " + card.course + " · " + card.ref));
+      return a;
+    }
     a.appendChild(el("div", "label", "Jawaban"));
     const tx = el("div", "text"); tx.appendChild(el("mark", null, card.ans)); a.appendChild(tx);
     a.appendChild(el("div", "ref", "Di latihan: pilihan " + card.letter + " · urutan pilihan di ujian bisa berbeda"));
@@ -268,7 +280,7 @@ button { cursor: pointer; }
     box.appendChild(el("p", "cue", card.cue));
     const acts = el("div", "actions");
     if (!session.revealed) {
-      const b = el("button", "btn primary"); b.id = "reveal"; b.append("Lihat jawaban"); b.appendChild(el("small", null, "Jawab dulu di kepala · Spasi"));
+      const b = el("button", "btn primary"); b.id = "reveal"; b.append("Lihat jawaban"); b.appendChild(el("small", null, (card.essay ? "Sebutkan poinnya dulu (lisan/tulis)" : "Jawab dulu di kepala") + " · Spasi"));
       b.addEventListener("click", reveal); acts.appendChild(b);
     } else {
       box.appendChild(answerBlock(card));
@@ -297,12 +309,13 @@ button { cursor: pointer; }
   // ---------- quiz
   let quizState = null; // {card, options, picked, score, total}
   function nextQuestion(keepScore) {
-    const cs = scope();
+    const cs = scope().filter(c => !c.essay);
+    if (!cs.length) { quizState = { none: true, score: 0, total: 0 }; return; }
     const weighted = cs.map(c => ({ c, w: 1 + (5 - P(c.id)[0]) * 2 + P(c.id)[3] }));
     let total = weighted.reduce((s, x) => s + x.w, 0), r = Math.random() * total, card = weighted[0].c;
     for (const x of weighted) { r -= x.w; if (r <= 0) { card = x.c; break; } }
     const right = clean(card.ans);
-    const pool = CARDS.filter(c => c.course === card.course && c.id !== card.id);
+    const pool = CARDS.filter(c => c.course === card.course && c.id !== card.id && !c.essay);
     const same = shuffle(pool.filter(c => c.topic === card.topic)), other = shuffle(pool.filter(c => c.topic !== card.topic));
     const opts = [right];
     for (const c of same.concat(other)) { const t = clean(c.ans); if (!opts.some(o => o.toLowerCase() === t.toLowerCase())) opts.push(t); if (opts.length === 4) break; }
@@ -310,6 +323,11 @@ button { cursor: pointer; }
   }
   function renderKuis(view) {
     if (!quizState) nextQuestion(false);
+    if (quizState.none) {
+      const box = el("div", "card empty"); box.appendChild(el("h3", null, "Kuis hanya untuk pilihan ganda"));
+      box.appendChild(el("p", null, "Kartu esai dilatih lewat mode Kartu: sebutkan poinnya, buka, lalu nilai diri. Pilih mata kuliah pilihan ganda untuk kuis."));
+      view.appendChild(box); return;
+    }
     const q = quizState, card = q.card;
     const box = el("article", "card");
     box.appendChild(metaRow(card));
@@ -362,7 +380,7 @@ button { cursor: pointer; }
   function drawList() {
     const out = document.getElementById("list"); if (!out) return; out.textContent = "";
     const q = listFilter.q.trim().toLowerCase();
-    const cs = scope().filter(c => (listFilter.only !== "flag" || c.flag) && (listFilter.only !== "weak" || P(c.id)[0] < 3) && (!q || (c.cue + " " + c.ans + " " + c.topic).toLowerCase().includes(q)));
+    const cs = scope().filter(c => (listFilter.only !== "flag" || c.flag) && (listFilter.only !== "weak" || P(c.id)[0] < 3) && (!q || (c.cue + " " + c.ans + " " + c.topic + " " + c.mn).toLowerCase().includes(q)));
     if (!cs.length) { const e = el("div", "empty"); e.appendChild(el("h3", null, "Tidak ada kartu yang cocok")); e.appendChild(el("p", null, "Coba kata kunci lain atau ganti filter.")); out.appendChild(e); return; }
     const groups = new Map();
     cs.forEach(c => { const k = c.course + " · " + c.topic; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
@@ -370,9 +388,12 @@ button { cursor: pointer; }
       const g = el("section", "group"); const h = el("h2", null, k.split(" · ")[1]); h.appendChild(el("small", "mono", k.split(" · ")[0] + " · " + groups.get(k).length)); g.appendChild(h);
       groups.get(k).sort((a, b) => a.no - b.no).forEach(c => {
         const it = el("div", "item");
-        it.appendChild(el("div", "no", "No." + c.no + (c.flag ? " ⚠️" : "")));
+        it.appendChild(el("div", "no", (c.essay ? "Esai " : "No.") + c.no + (c.flag ? " ⚠️" : "")));
         it.appendChild(el("div", "q", c.cue));
-        const a = el("div", "a"); a.appendChild(el("mark", null, c.ans)); a.append(" "); a.appendChild(el("span", "st mono", "(" + c.letter + ")")); it.appendChild(a);
+        if (c.essay) {
+          it.appendChild(el("div", "a lines", c.ans));
+          if (c.mn) { const m = el("div", "a mn"); m.appendChild(el("mark", null, c.mn)); it.appendChild(m); }
+        } else { const a = el("div", "a"); a.appendChild(el("mark", null, c.ans)); a.append(" "); a.appendChild(el("span", "st mono", "(" + c.letter + ")")); it.appendChild(a); }
         g.appendChild(it);
       });
       out.appendChild(g);
@@ -393,8 +414,8 @@ button { cursor: pointer; }
       if ((e.key === " " || e.key === "Enter") && !session.revealed && session.queue.length) { e.preventDefault(); reveal(); }
       else if (session.revealed && ["1", "2", "3"].includes(e.key)) { e.preventDefault(); answer({ 1: "lupa", 2: "ragu", 3: "ingat" }[e.key]); }
     } else if (prefs.mode === "kuis" && quizState) {
-      if (quizState.picked == null && ["1", "2", "3", "4"].includes(e.key) && quizState.options[+e.key - 1]) { e.preventDefault(); pick(+e.key - 1); }
-      else if (quizState.picked != null && e.key === "Enter" && document.activeElement?.id !== "next") { e.preventDefault(); document.getElementById("next")?.click(); }
+      if (quizState.options && quizState.picked == null && ["1", "2", "3", "4"].includes(e.key) && quizState.options[+e.key - 1]) { e.preventDefault(); pick(+e.key - 1); }
+      else if (quizState.options && quizState.picked != null && e.key === "Enter" && document.activeElement?.id !== "next") { e.preventDefault(); document.getElementById("next")?.click(); }
     }
   });
 
