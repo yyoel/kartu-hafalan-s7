@@ -1,0 +1,192 @@
+[
+  {
+    "id": "STSI4208-S1-1",
+    "course": "STSI4208",
+    "version": "Soal 1",
+    "no": 1,
+    "score": 45,
+    "title": "DFD Pengambilan Barang (DO) dengan Barcode/QR Scanner",
+    "prompt": "Manager pergudangan pada sebuah perusahaan menetapkan akan mengembangkan otomasi pada sistem pengelolaan barang yang sedang berjalan dengan menerapkan penggunaan Barcode/QR Code scanner pada proses pengambilan barang yang dipesan pembeli. Pengambilan barang berdasarkan pada Delivery Order (DO) yang diterbitkan sesuai pesanan pembeli. Hal ini untuk mengurangi kesalahan lokasi pengambilan barang dan kesalahan item barang serta untuk memastikan data pada sistem ter-update secara realtime sesaat setelah barang diambil.\n\nSilahkan Anda gambarkan disertai penjelasan Data Flow Diagram (DFD) yaitu Contects Diagram dan DFD level 1, DFD level 2 yang menggambarkan penerapan Barcode/QR Code scanner pada proses pengambilan barang yang dipesan pembeli!",
+    "hint": "Yourdon/DeMarco: bulat = kerja, kotak = orang luar, garis sejajar = gudang data.\nContext (1 proses 0, 5 tamu): Pembeli, Admin Penjualan, Picker, Manager Gudang, Bagian Pengiriman.\nLevel 1 (5 proses): 1.0 Pesanan & DO -> 2.0 Picking List -> 3.0 Verifikasi Scan -> 4.0 Update Stok -> 5.0 Laporan.\nLevel 2 Proses 3.0: 3.1 Scan QR Rak -> 3.2 Scan Barcode Barang -> 3.3 Cocokkan Item & Qty dgn DO -> 3.4 Konfirmasi & Simpan.",
+    "checklist": [
+      "Asumsi sistem jelas: rak punya QR Code, barang punya barcode, picker pakai handheld scanner, acuan Delivery Order (DO).",
+      "Context Diagram: 1 lingkaran proses 0, tanpa data store, dengan 5 entitas eksternal (Pembeli, Admin Penjualan, Petugas Gudang/Picker, Manager Gudang, Bagian Pengiriman) beserta aliran masuk/keluar.",
+      "DFD Level 1: 5 proses bernomor (1.0 s.d. 5.0) dan 4 data store (D1 Pesanan, D2 Delivery Order, D3 Barang & Lokasi Rak, D4 Transaksi Pengambilan).",
+      "DFD Level 2 Proses 3.0: 4 sub-proses (3.1 Scan QR Lokasi Rak, 3.2 Scan Barcode Barang, 3.3 Cocokkan Item & Qty dengan DO, 3.4 Konfirmasi & Simpan Pengambilan).",
+      "Aturan balancing Level 2 terjaga (aliran masuk/keluar sama dengan Proses 3.0) dan manfaat barcode/QR dijelaskan (cegah salah lokasi & salah item seketika, stok real-time, input cepat)."
+    ],
+    "sections": [
+      {
+        "heading": "Asumsi & Notasi Yourdon/DeMarco",
+        "body": "Asumsi: setiap rak/lokasi punya label QR Code, setiap barang punya barcode, dan petugas gudang (picker) memakai handheld scanner yang terhubung ke sistem. Pengambilan barang mengacu pada Delivery Order (DO) sesuai pesanan pembeli.\n\nNotasi Yourdon/DeMarco:\n- Persegi panjang = Entitas eksternal (sumber/tujuan data di luar sistem)\n- Lingkaran = Proses (0, 1.0, 2.0, ..., level 2 = 3.1, 3.2, ...)\n- Garis sejajar terbuka + kode D1, D2, ... = Data store\n- Panah berlabel = Aliran data"
+      },
+      {
+        "heading": "a. Context Diagram (DFD Level 0)",
+        "body": "Sistem dipandang sebagai satu proses (0) tanpa data store yang berinteraksi dengan 5 entitas eksternal:\n1. Pembeli: masuk = data pesanan | keluar = konfirmasi pesanan & salinan DO\n2. Admin Penjualan: masuk = verifikasi pesanan & penerbitan DO | keluar = status pemenuhan DO\n3. Petugas Gudang (Picker): masuk = hasil scan QR rak, barcode barang & qty | keluar = picking list, lokasi rak, notifikasi validasi\n4. Manager Gudang: masuk = tidak ada | keluar = laporan pengambilan & stok real-time\n5. Bagian Pengiriman: masuk = tidak ada | keluar = DO terverifikasi & barang siap kirim",
+        "img": "images/stsi4208_s1_no1_context.png",
+        "caption": "Context Diagram pengambilan barang dengan Barcode/QR Code (Soal 1 No. 1a)"
+      },
+      {
+        "heading": "b. DFD Level 1",
+        "body": "Data store: D1 Pesanan, D2 Delivery Order, D3 Barang & Lokasi Rak, D4 Transaksi Pengambilan.\n\n- 1.0 Kelola Pesanan & Terbitkan DO: menerima pesanan pembeli, diverifikasi Admin Penjualan, menerbitkan DO. Pesanan disimpan di D1, DO di D2. Pembeli menerima konfirmasi & salinan DO.\n- 2.0 Buat Picking List: membaca DO (D2) dan data lokasi/stok barang (D3) untuk menyusun picking list berisi item, jumlah, dan lokasi rak, lalu mengirimkannya ke handheld petugas gudang.\n- 3.0 Verifikasi Pengambilan (Scan Barcode/QR): petugas men-scan QR rak dan barcode barang. Sistem mencocokkan dengan D3 dan item/qty di DO (D2), memberi notifikasi valid/tidak valid. Jika sesuai, transaksi dicatat di D4, status DO di D2 diperbarui menjadi 'diambil', dan DO terverifikasi dikirim ke Bagian Pengiriman.\n- 4.0 Perbarui Stok Real-time: menerima data barang terambil dari 3.0 dan langsung mengurangi stok di D3 agar selalu up-to-date.\n- 5.0 Buat Laporan: mengolah D4 & D3 menjadi laporan pengambilan & stok (Manager Gudang) serta status pemenuhan DO (Admin Penjualan).",
+        "img": "images/stsi4208_s1_no1_level1.png",
+        "caption": "DFD Level 1 pengambilan barang dengan 5 proses dan D1-D4 (Soal 1 No. 1b)"
+      },
+      {
+        "heading": "c. DFD Level 2 (Rincian Proses 3.0) & Manfaat",
+        "body": "- 3.1 Scan QR Lokasi Rak: petugas scan QR rak; sistem cocokkan dengan lokasi di D3. Jika salah rak muncul notifikasi 'lokasi tidak valid' (mencegah salah lokasi).\n- 3.2 Scan Barcode Barang: petugas scan barcode barang & masukkan qty; sistem identifikasi kode barang dari D3.\n- 3.3 Cocokkan Item & Qty dengan DO: kode & qty dibandingkan dengan item di DO (D2). Jika tak sesuai muncul peringatan (mencegah salah item/jumlah).\n- 3.4 Konfirmasi & Simpan Pengambilan: simpan transaksi ke D4, ubah status DO di D2 = 'diambil', teruskan data barang terambil ke 4.0 (update stok), dan kirim DO terverifikasi ke Bagian Pengiriman.\n\nBalancing: seluruh aliran masuk dan keluar proses 3.0 di level 1 sama persis dengan level 2 (scan & peringatan dengan petugas; D2 & D3; tulis D2 & D4; keluar ke 4.0 dan Bagian Pengiriman).\nManfaat barcode/QR: salah lokasi dan salah item dicegah seketika (validasi otomatis), stok ter-update real-time, dan input tidak lagi diketik manual sehingga cepat serta minim kesalahan.",
+        "img": "images/stsi4208_s1_no1_level2.png",
+        "caption": "DFD Level 2 rincian Proses 3.0 verifikasi pengambilan (Soal 1 No. 1c)"
+      }
+    ]
+  },
+  {
+    "id": "STSI4208-S1-2",
+    "course": "STSI4208",
+    "version": "Soal 1",
+    "no": 2,
+    "score": 45,
+    "title": "Bagan Alir Sistem Pengembalian Buku dengan Barcode/QR Scanner",
+    "prompt": "Kepala perpustakaan pada sebuah perguruan tinggi menetapkan akan mengembangkan otomasi pada sistem pengelolaan perpustakaan yang saat ini sedang berjalan. Otomasi dikembangkan menggunakan Barcode/QR Code scanner dan diterapkan pada proses pengembalian buku yang dipinjam.\n\nSilahkan Anda gambarkan Bagar Alir Sistem disertai penjelasan yang menunjukkan proses pengembalian buku yang dipinjam dengan penggunaan Barcode/QR Code scanner!",
+    "hint": "4 kolom swimlane: Anggota | Petugas Perpustakaan | Sistem (Komputer) | Kepala Perpustakaan.\nAlur: Kartu (scan QR) -> Buku (scan barcode) -> Terlambat? (Ya: hitung denda, struk, bayar, input, Data Denda / Tidak: lanjut) -> Update status 'kembali' & 'tersedia' -> Bukti pengembalian -> Rekap laporan harian.",
+    "checklist": [
+      "Pembagian 4 kolom swimlane tepat: Anggota, Petugas Perpustakaan, Sistem (Komputer), Kepala Perpustakaan.",
+      "Simbol Bagan Alir Sistem benar: terminator (Mulai/Selesai), dokumen (gelombang), operasi manual (trapesium), input/scan (jajaran genjang), proses komputer (persegi), keputusan (belah ketupat), database (silinder).",
+      "Mencakup 2 input scanner: scan QR kartu anggota (validasi Data Anggota) dan scan barcode buku (cocokkan Data Peminjaman).",
+      "Cabang keputusan 'Terlambat?' lengkap: jalur Ya (hitung denda, struk denda, bayar denda, input pembayaran, Data Denda) dan jalur Tidak.",
+      "Pembaruan status ('kembali' & 'tersedia' di Data Buku & Peminjaman), pencetakan bukti pengembalian ke Anggota, dan laporan harian ke Kepala Perpustakaan."
+    ],
+    "sections": [
+      {
+        "heading": "Kolom Swimlane, Simbol, dan File Database",
+        "body": "4 Kolom (Swimlane): Anggota | Petugas Perpustakaan | Sistem (Komputer) | Kepala Perpustakaan.\n4 File Database (Silinder): Data Anggota, Data Peminjaman, Data Denda, Data Buku & Peminjaman.\nSimbol yang digunakan: terminator (Mulai/Selesai), dokumen (gelombang bawah), operasi manual (trapesium), input via scanner/keyboard (jajaran genjang), proses komputer (persegi), keputusan (belah ketupat), basis data/magnetic disk (silinder)."
+      },
+      {
+        "heading": "Penjelasan Alur 9 Langkah",
+        "body": "1. Anggota menyerahkan buku yang dipinjam beserta kartu anggota (ber-QR Code) kepada petugas.\n2. Petugas menerima buku & kartu, lalu men-scan QR kartu anggota.\n3. Sistem memvalidasi anggota (file Data Anggota) dan menampilkan daftar pinjaman aktif di layar.\n4. Petugas men-scan barcode setiap buku.\n5. Sistem mencocokkan buku dengan Data Peminjaman dan menghitung keterlambatan (tanggal kembali - tanggal jatuh tempo).\n6. Keputusan 'Terlambat?':\n   - Ya: sistem menghitung denda dan mencetak struk denda. Anggota membayar, petugas menginput pembayaran, dan sistem mencatatnya ke Data Denda.\n   - Tidak: langsung ke langkah 7.\n7. Sistem memperbarui status peminjaman menjadi 'kembali' dan status buku menjadi 'tersedia' (Data Buku & Peminjaman).\n8. Sistem mencetak bukti pengembalian yang diserahkan ke anggota. Selesai.\n9. Secara berkala sistem merekap laporan harian pengembalian & denda untuk Kepala Perpustakaan.",
+        "img": "images/stsi4208_s1_no2_flowchart.png",
+        "caption": "Bagan Alir Sistem pengembalian buku dengan Barcode/QR Code Scanner (Soal 1 No. 2)"
+      }
+    ]
+  },
+  {
+    "id": "STSI4208-S1-3",
+    "course": "STSI4208",
+    "version": "Soal 1",
+    "no": 3,
+    "score": 10,
+    "title": "Strategi Akuisisi Sistem Pengembalian Buku Perpustakaan",
+    "prompt": "Kepala perpustakaan pada sebuah perguruan tinggi menetapkan akan mengganti sistem pengembalian buku. Sistem pengganti memiliki kemampuan otomatisasi (penggunaan Barcode/QR Code) dan akan diterapkan pada proses pengembalian buku yang dipinjam. Penggantian sub-sistem pengembalian buku pada sistem pengelolaan perpustakaan ini tidak berdampak besar namun terdapat keterbatasan sumber daya dalam pengembangannya.\n\nSilahkan Anda tentukan strategi akuisisi sistem baru yaitu pengembangan kustom atau paket (package) atau outsourcing yang sesuai dengan permasalahan di atas!",
+    "hint": "Kerangka 4 langkah (Pilih - Cocokkan - Tolak dua lainnya - Peran PM):\nJawaban: Outsourcing. Cocokkan 2 kata kunci ('tidak berdampak besar' + 'keterbatasan sumber daya') dengan kriteria Dennis, Wixom & Roth.",
+    "checklist": [
+      "Menyebut pilihan strategi secara tegas: Outsourcing.",
+      "Menjelaskan kriteria Dennis, Wixom & Roth (Kebutuhan bisnis, Pengalaman & SDM internal, Keterampilan proyek, Waktu) dan mencocokkannya dengan dua kata kunci soal ('tidak berdampak besar' + 'keterbatasan sumber daya').",
+      "Menjelaskan alasan menolak Pengembangan Kustom (mahal, lama, butuh analis/programmer internal untuk fungsi non-inti).",
+      "Menjelaskan posisi Paket/Package sebagai alternatif kedua dan alasan kurang tepat (implementasi, kustomisasi, integrasi tetap butuh SDM internal yang terbatas).",
+      "Menjelaskan peran perpustakaan saat outsourcing: cukup menyiapkan manajer proyek untuk mengawasi vendor, kontrak, dan SLA."
+    ],
+    "sections": [
+      {
+        "heading": "Jawaban & Tabel Kriteria Dennis, Wixom & Roth",
+        "body": "Jawaban: Outsourcing.\n\nAlasan memakai 4 kriteria pemilihan strategi pengembangan (Dennis, Wixom & Roth):\n1. Kebutuhan bisnis: Sub-sistem pengembalian buku tidak berdampak besar, bukan fungsi inti/strategis -> Outsourcing (kustom hanya untuk kebutuhan unik & strategis).\n2. Pengalaman & SDM internal: Ada keterbatasan sumber daya untuk pengembangan -> Outsourcing (kustom & paket butuh SDM internal memadai).\n3. Keterampilan proyek: Tidak perlu membangun keahlian internal untuk fungsi non-inti -> Outsourcing.\n4. Waktu: Penggantian bisa cepat oleh vendor berpengalaman -> Outsourcing / paket."
+      },
+      {
+        "heading": "Alasan Penolakan Opsi Lain & Peran Organisasi",
+        "body": "- Pengembangan kustom tidak tepat: mahal, lama, dan membutuhkan tim analis/programmer internal, padahal sumber daya terbatas dan sub-sistemnya tidak strategis.\n- Paket (package) bisa menjadi pilihan kedua karena sistem sirkulasi perpustakaan umumnya standar. Namun implementasi, kustomisasi, dan integrasinya tetap membutuhkan SDM internal yang terbatas.\n- Dengan outsourcing, pihak ketiga mengembangkan, mengimplementasikan, dan memelihara modul barcode/QR. Perpustakaan cukup menyiapkan manajer proyek untuk mengawasi kontrak dan SLA."
+      }
+    ]
+  },
+  {
+    "id": "STSI4208-S2-1",
+    "course": "STSI4208",
+    "version": "Soal 2",
+    "no": 1,
+    "score": 45,
+    "title": "DFD Pengembalian Buku dengan Barcode/QR Scanner",
+    "prompt": "Kepala perpustakaan pada sebuah perguruan tinggi menetapkan akan mengembangkan otomasi pada sistem pengelolaan perpustakaan yang saat ini sedang berjalan. Otomasi dikembangkan menggunakan Barcode/QR Code scanner dan diterapkan pada proses pengembalian buku yang dipinjam.\n\nSilahkan Anda gambarkan Data Flow Diagram (DFD) yaitu Context Diagram, DFD level 1, dan/atau DFD level 2 yang menjelaskan proses pengembalian buku yang dipinjam dengan penggunaan Barcode/QR Code scanner!",
+    "hint": "Context (1 proses 0, 3 tamu): Anggota, Petugas Perpustakaan, Kepala Perpustakaan.\nLevel 1 (4 proses): 1.0 Identifikasi Anggota -> 2.0 Proses Pengembalian Buku -> 3.0 Hitung & Catat Denda -> 4.0 Buat Laporan; Store D1 Anggota, D2 Buku, D3 Peminjaman, D4 Denda.\nLevel 2 Proses 2.0: 2.1 Baca Barcode -> 2.2 Cek Peminjaman -> 2.3 Hitung Keterlambatan -> 2.4 Perbarui Status & Cetak Bukti.",
+    "checklist": [
+      "Asumsi jelas: kartu anggota ber-QR Code, setiap buku berlabel barcode, denda dihitung otomatis per hari keterlambatan.",
+      "Context Diagram: proses 0 tanpa data store dengan 3 entitas (Anggota, Petugas Perpustakaan, Kepala Perpustakaan) beserta aliran masuk/keluarnya.",
+      "DFD Level 1: 4 proses (1.0 Identifikasi Anggota, 2.0 Proses Pengembalian Buku, 3.0 Hitung & Catat Denda, 4.0 Buat Laporan) dan 4 data store (D1 Anggota, D2 Buku, D3 Peminjaman, D4 Denda).",
+      "DFD Level 2 Proses 2.0: 4 sub-proses (2.1 Baca Barcode Buku, 2.2 Cek Data Peminjaman, 2.3 Hitung Keterlambatan, 2.4 Perbarui Status & Cetak Bukti).",
+      "Balancing Level 2 konsisten dengan Proses 2.0 di Level 1 (aliran Petugas, D2, D3, ke 3.0, dan bukti ke Anggota)."
+    ],
+    "sections": [
+      {
+        "heading": "a. Context Diagram (DFD Level 0)",
+        "body": "Asumsi: kartu anggota ber-QR Code, setiap buku berlabel barcode, dan denda dihitung otomatis per hari keterlambatan.\n\n3 Entitas Eksternal:\n1. Anggota (Mahasiswa/Dosen): masuk = pembayaran denda | keluar = bukti pengembalian & tagihan denda\n2. Petugas Perpustakaan: masuk = scan QR kartu anggota, scan barcode buku | keluar = data pinjaman aktif, status validasi, peringatan & rincian denda\n3. Kepala Perpustakaan: masuk = tidak ada | keluar = laporan pengembalian & denda",
+        "img": "images/stsi4208_s2_no1_context.png",
+        "caption": "Context Diagram pengembalian buku dengan Barcode/QR Code (Soal 2 No. 1a)"
+      },
+      {
+        "heading": "b. DFD Level 1",
+        "body": "Data store: D1 Anggota, D2 Buku, D3 Peminjaman, D4 Denda.\n\n- 1.0 Identifikasi Anggota: petugas men-scan QR kartu anggota; sistem membaca D1 Anggota & D3 Peminjaman, lalu menampilkan data anggota dan pinjaman aktif.\n- 2.0 Proses Pengembalian Buku: petugas men-scan barcode buku; sistem membaca D2 Buku & D3 Peminjaman, mencatat tanggal kembali, mengubah status pinjaman menjadi 'kembali' dan status buku menjadi 'tersedia', lalu mencetak bukti pengembalian ke anggota. Jumlah hari terlambat diteruskan ke 3.0. Jika buku tidak tercatat dipinjam, muncul peringatan ke petugas.\n- 3.0 Hitung & Catat Denda: menghitung denda dari hari terlambat, menagih anggota, mencatat pembayaran ke D4 Denda, dan memberi rincian/status pembayaran ke petugas.\n- 4.0 Buat Laporan: merekap D3 & D4 menjadi laporan pengembalian & denda untuk Kepala Perpustakaan.",
+        "img": "images/stsi4208_s2_no1_level1.png",
+        "caption": "DFD Level 1 pengembalian buku dengan 4 proses dan D1-D4 (Soal 2 No. 1b)"
+      },
+      {
+        "heading": "c. DFD Level 2 (Rincian Proses 2.0)",
+        "body": "- 2.1 Baca Barcode Buku: petugas men-scan barcode buku; sistem membaca ID & data buku dari D2.\n- 2.2 Cek Data Peminjaman: mencari pinjaman aktif untuk ID buku di D3; jika tidak ada muncul peringatan ke petugas.\n- 2.3 Hitung Keterlambatan: membandingkan tanggal kembali dengan jatuh tempo; jika hari terlambat > 0 nilainya dikirim ke proses 3.0 (denda).\n- 2.4 Perbarui Status & Cetak Bukti: memperbarui D3 (tanggal kembali, status = kembali) dan D2 (status buku = tersedia), lalu mencetak bukti pengembalian untuk anggota.\n\nBalancing: aliran level 2 seimbang dengan proses 2.0 di level 1 (scan barcode & peringatan dengan petugas; D2 & D3; hari terlambat ke 3.0; bukti pengembalian ke anggota).",
+        "img": "images/stsi4208_s2_no1_level2.png",
+        "caption": "DFD Level 2 rincian Proses 2.0 pengembalian buku (Soal 2 No. 1c)"
+      }
+    ]
+  },
+  {
+    "id": "STSI4208-S2-2",
+    "course": "STSI4208",
+    "version": "Soal 2",
+    "no": 2,
+    "score": 45,
+    "title": "Bagan Alir Sistem Pengeluaran Barang dengan Barcode/QR Scanner",
+    "prompt": "Pada sebuah perusahaan jasa pengiriman, Direktorat Operasional menetapkan akan mengembangkan otomasi pada sistem pengelolaan barang yang sedang berjalan saat ini. Otomasi dikembangkan menggunakan Barcode/QR Code scanner dan diterapkan pada proses pengeluaran barang.\n\nSilahkan Anda gambarkan Bagar Alir Sistem disertai penjelasan yang menunjukkan proses pengeluaran barang dengan penggunaan Barcode/QR Code scanner!",
+    "hint": "4 kolom swimlane: Admin Gudang | Petugas Gudang | Sistem (Komputer) | Kurir / Bagian Pengiriman.\n2 titik scan: scan ke-1 saat ambil (QR rak & barcode barang -> Sesuai? loop jika Tidak) + scan ke-2 oleh Kurir saat muat armada -> status 'dalam pengiriman' -> laporan ke Direktorat Operasional.",
+    "checklist": [
+      "4 kolom swimlane benar: Admin Gudang, Petugas Gudang, Sistem (Komputer), Kurir / Bagian Pengiriman.",
+      "4 file database (silinder) tercantum: Data Order, Data Barang & Lokasi, Data Stok, Data Pengiriman.",
+      "Titik scan ke-1 oleh Petugas Gudang (scan QR rak & barcode barang) beserta cabang keputusan 'Sesuai?' (jika Tidak: notifikasi, ambil ulang, scan ulang).",
+      "Pembaruan stok & status 'keluar' (Data Stok) serta pencetakan surat jalan/manifest ber-QR.",
+      "Titik scan ke-2 oleh Kurir saat muat armada, pembaruan status 'dalam pengiriman' (Data Pengiriman), dan laporan pengeluaran ke Direktorat Operasional."
+    ],
+    "sections": [
+      {
+        "heading": "Kolom Swimlane, Database, dan Dua Titik Scan",
+        "body": "4 Kolom (Swimlane): Admin Gudang | Petugas Gudang | Sistem (Komputer) | Kurir / Bagian Pengiriman.\n4 File Database (Silinder): Data Order, Data Barang & Lokasi, Data Stok, Data Pengiriman.\nDengan dua titik scan (saat ambil barang di rak dan saat muat ke armada), barang yang salah tidak akan keluar gudang dan status setiap kiriman bisa dilacak."
+      },
+      {
+        "heading": "Penjelasan Alur 8 Langkah",
+        "body": "1. Admin Gudang menerima order pengiriman (resi) dan menginputnya ke sistem.\n2. Sistem membuat perintah pengeluaran & picking list (dengan QR lokasi) dan menyimpannya di Data Order.\n3. Petugas Gudang menuju lokasi, lalu men-scan QR rak dan barcode barang.\n4. Sistem memvalidasi barang & qty terhadap perintah pengeluaran (Data Barang & Lokasi).\n5. Keputusan 'Sesuai?':\n   - Tidak: sistem memberi notifikasi, petugas mengambil ulang barang yang benar, lalu scan ulang (kembali ke langkah 3).\n   - Ya: lanjut ke langkah 6.\n6. Sistem mengurangi stok dan mengubah status barang menjadi 'keluar' (Data Stok), lalu mencetak surat jalan/manifest ber-QR.\n7. Kurir/Bagian Pengiriman menerima surat jalan dan men-scan barcode barang saat dimuat ke armada.\n8. Sistem memperbarui status menjadi 'dalam pengiriman' (Data Pengiriman) dan menghasilkan laporan pengeluaran barang untuk Direktorat Operasional. Selesai.",
+        "img": "images/stsi4208_s2_no2_flowchart.png",
+        "caption": "Bagan Alir Sistem pengeluaran barang dengan 2 titik scan Barcode/QR (Soal 2 No. 2)"
+      }
+    ]
+  },
+  {
+    "id": "STSI4208-S2-3",
+    "course": "STSI4208",
+    "version": "Soal 2",
+    "no": 3,
+    "score": 10,
+    "title": "Strategi Akuisisi Sub-sistem Penempatan Barang Kiriman",
+    "prompt": "Pada sebuah perusahaan, Manager Pergudangan menetapkan akan mengganti sistem pengelolaan barang yang mampu menerapkan otomatisasi (penggunaan Barcode/QR Code) salah satunya proses penerimaan barang. Penggantian sub-sistem penempatan barang yang dikirim oleh kantor pusat pada sistem pengelolaan barang ini tidak berdampak besar namun terdapat keterbatasan sumber daya dalam pengembangannya.\n\nSilahkan Anda tentukan strategi akuisisi sistem baru yaitu pengembangan kustom atau paket (package) atau outsourcing yang sesuai dengan permasalahan di atas!",
+    "hint": "Kerangka tetap sama: Outsourcing.\nCocokkan konteks kasus (sub-sistem penempatan barang kiriman kantor pusat) dengan dua kata kunci: 'tidak berdampak besar' + 'keterbatasan sumber daya'.",
+    "checklist": [
+      "Menyebut pilihan strategi secara tegas: Outsourcing.",
+      "Mengaitkan langsung dengan konteks soal: sub-sistem penempatan barang kiriman kantor pusat tidak berdampak besar (bukan fungsi inti/strategis) dan ada keterbatasan sumber daya (SDM TI, waktu, biaya).",
+      "Menjelaskan keunggulan vendor outsourcing berpengalaman WMS barcode/QR (implementasi lebih cepat, risiko teknis lebih kecil).",
+      "Menolak Pengembangan Kustom (mahal & lama) serta menjelaskan posisi Paket (alternatif kedua bila ada staf internal untuk konfigurasi & integrasi).",
+      "Menyebut peran perusahaan: cukup menyiapkan manajer proyek untuk mengawasi kontrak, SLA, dan integrasi sistem yang ada."
+    ],
+    "sections": [
+      {
+        "heading": "Jawaban & Alasan Strategi Outsourcing",
+        "body": "Jawaban: Outsourcing.\n\n- Sub-sistem penempatan barang kiriman kantor pusat tidak berdampak besar (bukan inti/strategis), jadi tidak perlu dibangun dan dikuasai sendiri.\n- Ada keterbatasan sumber daya (SDM TI, waktu, biaya) untuk mengembangkan. Pengembangan kustom butuh tim internal yang kuat, dan paket pun butuh SDM internal untuk implementasi & integrasi.\n- Vendor outsourcing yang berpengalaman dengan WMS berbasis barcode/QR bisa mengerjakan dan memelihara sub-sistem ini lebih cepat dengan risiko teknis lebih kecil. Perusahaan cukup menyiapkan manajer proyek untuk mengawasi kontrak, SLA, dan integrasi dengan sistem pengelolaan barang yang ada."
+      },
+      {
+        "heading": "Opsi Lain & Catatan Modul",
+        "body": "- Pengembangan kustom tidak dipilih karena mahal & lama.\n- Paket (package) menjadi alternatif kedua bila ada staf internal yang mampu mengkonfigurasi.\n- Catatan: jika modul Anda menekankan 'kebutuhan umum + waktu singkat -> paket', jawaban paket juga bisa dipertahankan. Namun kombinasi kata kunci di soal ('tidak berdampak besar' + 'keterbatasan sumber daya') paling cocok dengan outsourcing."
+      }
+    ]
+  }
+]

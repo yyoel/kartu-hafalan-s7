@@ -3,35 +3,51 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
 <style>
-/* Layout: one study column (max 720px) under a sticky course + mode bar; the card is the stage, highlighter marks the answer. */
+/*
+  Design Read: Personal spaced-repetition exam study web app for a Universitas Terbuka S7 student
+  (iPhone 7 Safari Home Screen + desktop), continuing the notebook-highlighter visual language,
+  dial ENERGY 1 / RHYTHM 2 / MOTION 1.
+  - Color: paper-slate ground (#eef2f8) and crisp card surface (#ffffff) keep study focus on text and
+    diagrams; cobalt accent (#2b55c7) marks primary actions; yellow highlighter (#ffe45a) marks
+    answers/mnemonics. Dark mode (#0e131b / #161d28) keeps diagrams on white paper cards for readability.
+  - Typography: Plus Jakarta Sans gives clear Indonesian readability; JetBrains Mono aligns question numbers/codes.
+  - Layout & spacing: single 760px column keeps eyes centered; 44px minimum touch targets with clear gaps prevent
+    thumb mis-taps on iPhone; top bar un-sticks on narrow screens so diagrams and prompts keep full vertical space.
+  - Motion: subtle 180ms card entry only when reduced-motion is off; no loops.
+*/
 :root {
-  --bg: #eef2f8; --surface: #ffffff; --surface-2: #f6f8fc; --ink: #17223a; --ink-2: #4b5772; --line: #d6dde9;
+  --bg: #eef2f8; --surface: #ffffff; --surface-2: #f6f8fc; --ink: #17223a; --ink-2: #4b5772;
+  --line: #d6dde9; --line-ctrl: #7a8aa3;
   --accent: #2b55c7; --accent-ink: #ffffff; --accent-soft: #e3eafb;
   --mark: #ffe45a; --mark-ink: #17223a;
-  --good: #1d7f47; --good-bg: #e2f4e9; --warn: #9a6512; --warn-bg: #fbf0d7; --bad: #b4400f; --bad-bg: #fce6dc;
+  --good: #166b3a; --good-bg: #e2f4e9; --warn: #85550c; --warn-bg: #fbf0d7; --bad: #b4400f; --bad-bg: #fce6dc;
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --r: 14px;
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0e131b; --surface: #161d28; --surface-2: #1c2431; --ink: #e6ebf3; --ink-2: #a2adc1; --line: #2b3546;
+  --bg: #0e131b; --surface: #161d28; --surface-2: #1c2431; --ink: #e6ebf3; --ink-2: #a2adc1;
+  --line: #2b3546; --line-ctrl: #687a96;
   --accent: #82a5ff; --accent-ink: #0e131b; --accent-soft: #1f2b44;
   --mark: #f3d43c; --mark-ink: #141821;
   --good: #57c98b; --good-bg: #13301f; --warn: #e6b452; --warn-bg: #33280f; --bad: #f28b63; --bad-bg: #3a1c12;
   color-scheme: dark; } }
 :root[data-theme="dark"] {
-  --bg: #0e131b; --surface: #161d28; --surface-2: #1c2431; --ink: #e6ebf3; --ink-2: #a2adc1; --line: #2b3546;
+  --bg: #0e131b; --surface: #161d28; --surface-2: #1c2431; --ink: #e6ebf3; --ink-2: #a2adc1;
+  --line: #2b3546; --line-ctrl: #687a96;
   --accent: #82a5ff; --accent-ink: #0e131b; --accent-soft: #1f2b44;
   --mark: #f3d43c; --mark-ink: #141821;
   --good: #57c98b; --good-bg: #13301f; --warn: #e6b452; --warn-bg: #33280f; --bad: #f28b63; --bad-bg: #3a1c12;
   color-scheme: dark; }
 
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 40px; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 44px; margin: 0; overflow-x: hidden; }
+body.lb-open { overflow: hidden; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -39,17 +55,20 @@ button { cursor: pointer; }
 
 /* top bar */
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 14px 10px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 639px) { .top { position: static; } }
+.brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.brand-title { display: flex; flex-direction: column; gap: 2px; }
 .brand h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: -0.01em; }
 .brand h1 span { background: var(--mark); color: var(--mark-ink); padding: 0 6px; border-radius: 5px; }
 .brand small { color: var(--ink-2); font-size: 12.5px; }
-.row { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.theme-btn { border: 1px solid var(--line-ctrl); background: var(--surface); color: var(--ink); border-radius: 10px; min-height: 44px; padding: 8px 14px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.chip { border: 1px solid var(--line-ctrl); background: var(--surface); border-radius: 999px; min-height: 44px; padding: 8px 13px; font-size: 13px; font-weight: 600; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .chip .mono { font-size: 12px; }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
-.tab { border: 0; background: transparent; border-radius: 9px; padding: 7px 6px; font-weight: 700; font-size: 14px; color: var(--ink-2); }
-.tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface-2); border: 1px solid var(--line-ctrl); border-radius: 12px; padding: 3px; gap: 4px; }
+.tab { border: 0; background: transparent; border-radius: 9px; min-height: 44px; padding: 8px 4px; font-weight: 700; font-size: clamp(13px, 3.4vw, 14px); color: var(--ink-2); min-width: 0; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.14); }
 
 /* stats */
 .stats { display: flex; flex-direction: column; gap: 8px; }
@@ -62,78 +81,130 @@ button { cursor: pointer; }
 .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
 
 /* card */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: flex; flex-direction: column; gap: 16px; min-height: 260px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: flex; flex-direction: column; gap: 16px; min-height: 240px; }
+@media (max-width: 480px) { .card { padding: 16px; } }
 .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); }
-.code { font-family: var(--font-mono); font-weight: 600; font-size: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; color: var(--ink); }
-.topic { border-radius: 999px; padding: 1px 9px; background: var(--accent-soft); color: var(--ink); font-weight: 600; }
-.flag { border-radius: 999px; padding: 1px 9px; background: var(--warn-bg); color: var(--warn); font-weight: 700; }
+.code { font-family: var(--font-mono); font-weight: 600; font-size: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; color: var(--ink); }
+.topic { border-radius: 999px; padding: 2px 10px; background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.flag { border-radius: 999px; padding: 2px 10px; background: var(--warn-bg); color: var(--warn); font-weight: 700; border: 1px solid var(--warn); }
 .boxdots { margin-left: auto; display: inline-flex; gap: 3px; } .boxdots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: block; } .boxdots i.on { background: var(--good); }
-.cue { font-family: var(--font-display); font-size: clamp(19px, 4.6vw, 24px); font-weight: 700; line-height: 1.35; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
-.answer { border-top: 1px dashed var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-.answer .label { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-weight: 700; }
+.cue { font-family: var(--font-display); font-size: clamp(19px, 4.4vw, 23px); font-weight: 700; line-height: 1.35; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.answer { border-top: 1px dashed var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.label { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); font-weight: 700; }
 .answer .text { font-size: clamp(18px, 4.2vw, 21px); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .answer .text mark { background: linear-gradient(transparent 12%, var(--mark) 12%, var(--mark) 88%, transparent 88%); color: var(--mark-ink); padding: 0 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .answer .ref { font-size: 13px; color: var(--ink-2); }
-.answer .lines { white-space: pre-line; font-size: 16px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.lines { white-space: pre-line; font-size: 15.5px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
 .mn { font-size: 14px; color: var(--ink-2); } .mn mark { background: linear-gradient(transparent 12%, var(--mark) 12%, var(--mark) 88%, transparent 88%); color: var(--mark-ink); padding: 0 3px; font-weight: 700; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .item .a.lines { white-space: pre-line; font-weight: 600; font-size: 14px; }
-.note { font-size: 13px; color: var(--warn); background: var(--warn-bg); border-radius: 10px; padding: 8px 10px; }
+.note { font-size: 13px; color: var(--warn); background: var(--warn-bg); border-radius: 10px; padding: 10px 12px; }
 .actions { display: grid; gap: 8px; margin-top: auto; }
-.actions.three { grid-template-columns: repeat(3, 1fr); }
-.btn { border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 12px 10px; font-weight: 700; font-size: 15px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.actions.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.btn { border: 1px solid var(--line-ctrl); background: var(--surface-2); border-radius: 12px; min-height: 48px; padding: 11px 12px; font-weight: 700; font-size: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; }
 .btn small { font-weight: 500; font-size: 11.5px; color: var(--ink-2); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.btn.primary small { color: inherit; opacity: .8; }
+.btn.primary small { color: inherit; opacity: .88; }
 .btn.lupa { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
 .btn.ragu { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
 .btn.ingat { background: var(--good-bg); color: var(--good); border-color: transparent; }
 .btn:disabled { opacity: .5; cursor: default; }
 .hint { font-size: 12.5px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.kbd { font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
+
+/* diagrams */
+.diagram-box { margin: 4px 0 0; background: #ffffff; color: #17223a; border: 1px solid var(--line-ctrl); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.diagram-box.compact { padding: 8px; gap: 6px; }
+.diagram-trig { border: 0; background: #ffffff; padding: 0; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: zoom-in; }
+.diagram-trig img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 4px; }
+.diagram-box.compact .diagram-trig img { max-height: 150px; width: auto; }
+.diagram-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: #4b5772; border-top: 1px solid #d6dde9; padding-top: 8px; }
+.diagram-zoom-btn { border: 1px solid #7a8aa3; background: #f6f8fc; color: #17223a; border-radius: 8px; min-height: 44px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.img-err { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 600; width: 100%; text-align: left; }
+
+/* lightbox */
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(14, 19, 27, 0.92); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: #161d28; color: #e6ebf3; border-bottom: 1px solid #2b3546; }
+.lb-title { font-size: 13.5px; font-weight: 600; color: #e6ebf3; flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.lb-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.lb-btn { border: 1px solid #687a96; background: #1c2431; color: #e6ebf3; border-radius: 10px; min-height: 44px; padding: 8px 14px; font-size: 13.5px; font-weight: 700; }
+.lb-btn.primary { background: #82a5ff; color: #0e131b; border-color: #82a5ff; }
+.lb-stage { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; background: #ffffff; padding: 12px; display: flex; align-items: flex-start; justify-content: center; }
+.lightbox.zoomed .lb-stage { justify-content: flex-start; }
+.lb-stage img { display: block; max-width: 100%; height: auto; margin: auto; }
+.lightbox.zoomed .lb-stage img { width: 180%; max-width: none; margin: 0; }
 
 /* quiz */
 .opts { display: grid; gap: 8px; }
-.opt { text-align: left; border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 11px 12px; font-weight: 600; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; overflow-wrap: anywhere; }
-.opt .k { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink-2); border: 1px solid var(--line); border-radius: 6px; text-align: center; padding: 1px 0; }
+.opt { text-align: left; border: 1px solid var(--line-ctrl); background: var(--surface-2); border-radius: 12px; min-height: 48px; padding: 11px 12px; font-weight: 600; display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: start; overflow-wrap: anywhere; }
+.opt .k { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink-2); border: 1px solid var(--line-ctrl); border-radius: 6px; text-align: center; padding: 2px 0; }
 .opt.right { background: var(--good-bg); border-color: var(--good); color: var(--ink); }
 .opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--ink); }
-.feedback { font-weight: 700; font-size: 14px; }
+.feedback { font-weight: 700; font-size: 14.5px; }
 .feedback.ok { color: var(--good); } .feedback.no { color: var(--bad); }
+.quiz-exp { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--ink); }
+
+/* exam simulation */
+.exam-nav { display: flex; flex-direction: column; gap: 8px; }
+.exam-prompt { background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.exam-prompt .prompt-text { white-space: pre-line; font-size: 15px; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
+.hint-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.hint-box summary { font-weight: 700; cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+.hint-box .lines { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.check-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.check-count { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.checklist { display: flex; flex-direction: column; gap: 8px; }
+.check-item { display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--line-ctrl); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; min-height: 44px; cursor: pointer; font-size: 14px; line-height: 1.45; }
+.check-item input[type="checkbox"] { width: 20px; height: 20px; margin-top: 1px; flex: 0 0 auto; accent-color: var(--good); cursor: pointer; }
+.check-item.done { background: var(--good-bg); border-color: var(--good); }
+.check-item .check-tag { font-size: 11.5px; font-weight: 700; color: var(--good); display: block; margin-top: 2px; }
+.exam-sections { border-top: 1px dashed var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 16px; }
+.exam-sec { display: flex; flex-direction: column; gap: 8px; }
+.exam-sec h3 { margin: 0; font-family: var(--font-display); font-size: 16px; font-weight: 800; color: var(--ink); }
+.exam-sec .sec-body { white-space: pre-line; font-size: 14.5px; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
 
 /* list */
 .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.tools input[type="search"] { flex: 1 1 220px; min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 12px; }
-.group { display: flex; flex-direction: column; gap: 6px; }
+.tools input[type="search"] { flex: 1 1 220px; min-width: 0; min-height: 44px; border: 1px solid var(--line-ctrl); background: var(--surface); border-radius: 10px; padding: 9px 12px; }
+.group { display: flex; flex-direction: column; gap: 8px; }
 .group h2 { margin: 10px 0 2px; font-family: var(--font-display); font-size: 15px; font-weight: 800; display: flex; gap: 8px; align-items: baseline; }
 .group h2 small { font-weight: 600; color: var(--ink-2); font-size: 12px; }
-.item { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; display: grid; grid-template-columns: 52px 1fr; gap: 4px 10px; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; display: grid; grid-template-columns: 62px 1fr; gap: 4px 10px; }
+@media (max-width: 440px) { .item { grid-template-columns: 1fr; } .item .a, .item .diagram-box { grid-column: 1; } }
 .item .no { font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); padding-top: 2px; }
 .item .q { font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
 .item .a { grid-column: 2; font-weight: 700; overflow-wrap: anywhere; }
-.item .a mark { background: linear-gradient(transparent 55%, var(--mark) 55%); color: var(--ink); padding: 0 2px; }
+.item .diagram-box { grid-column: 2; }
+.item .a mark { background: linear-gradient(transparent 55%, var(--mark) 55%); color: var(--mark-ink); padding: 0 2px; }
 .item .st { font-size: 11px; font-weight: 700; }
-.empty { text-align: center; color: var(--ink-2); padding: 28px 12px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.empty { text-align: center; color: var(--ink-2); padding: 28px 14px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .empty h3 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: 19px; }
 
 /* footer */
-.foot { display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 14px; }
+.foot { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 14px; }
 .foot .row { align-items: center; }
-.linkbtn { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.linkbtn { border: 0; background: none; min-height: 44px; padding: 6px 4px; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; }
+.linkbtn:disabled { opacity: .45; cursor: default; text-decoration: none; }
 .danger { color: var(--bad); }
 .tips { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; font-size: 14px; }
-.tips summary { font-weight: 700; cursor: pointer; }
-.tips ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.tips summary { font-weight: 700; cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+.tips ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
 @media (prefers-reduced-motion: no-preference) { .card { animation: rise .18s ease-out; } @keyframes rise { from { transform: translateY(4px); opacity: .6; } to { transform: none; opacity: 1; } } }
 </style>
 
 <div class="wrap">
   <header class="top">
-    <div class="brand"><h1><span>Kartu Hafalan</span> S7</h1><small id="subtitle">Latihan soal 2026.2</small></div>
+    <div class="brand">
+      <div class="brand-title">
+        <h1><span>Kartu Hafalan</span> S7</h1>
+        <small id="subtitle">Latihan soal 2026.2</small>
+      </div>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false">Mode Gelap</button>
+    </div>
     <div class="row" id="courses" role="group" aria-label="Pilih mata kuliah"></div>
     <div class="tabs" role="tablist" aria-label="Mode belajar">
-      <button class="tab" role="tab" id="tab-kartu" data-mode="kartu">Kartu</button>
-      <button class="tab" role="tab" id="tab-kuis" data-mode="kuis">Kuis</button>
-      <button class="tab" role="tab" id="tab-ringkas" data-mode="ringkas">Ringkasan</button>
+      <button type="button" class="tab" role="tab" id="tab-kartu" data-mode="kartu">Kartu</button>
+      <button type="button" class="tab" role="tab" id="tab-kuis" data-mode="kuis">Kuis</button>
+      <button type="button" class="tab" role="tab" id="tab-ujian" data-mode="ujian">Ujian</button>
+      <button type="button" class="tab" role="tab" id="tab-ringkas" data-mode="ringkas">Ringkas</button>
     </div>
   </header>
 
@@ -149,33 +220,52 @@ button { cursor: pointer; }
     <summary>Cara menghafal cepat</summary>
     <ul>
       <li>Baca petunjuk, <b>jawab dulu di kepala</b>, baru buka jawaban. Mengingat sendiri jauh lebih menempel daripada membaca ulang.</li>
-      <li>Nilai jujur: <b>Lupa</b> muncul lagi di sesi ini, <b>Ragu</b> besok, <b>Ingat</b> makin jarang (1 → 3 → 7 → 16 hari).</li>
+      <li>Nilai jujur: <b>Lupa</b> muncul lagi di sesi ini, <b>Ragu</b> besok, <b>Ingat</b> makin jarang (1, 3, 7, 16 hari).</li>
       <li>Hafalkan <b>isi jawaban</b>, bukan hurufnya. Di ujian asli urutan pilihan bisa diacak.</li>
-      <li>15–20 menit per hari lebih efektif daripada maraton sehari sebelum ujian. Pakai Kuis untuk menguji diri, Ringkasan untuk membaca cepat.</li>
-      <li>Kartu bertanda ⚠️ jawabannya kurang pasti. Cocokkan dengan modul (BMP).</li>
-      <li>Di iPhone: buka lewat ikon di <b>Layar Utama</b> (Bagikan → Tambah ke Layar Utama). Progres tersimpan di perangkat ini; jangan hapus data situs Safari.</li>
-      <li>Esai: hafalkan <b>kerangka</b> dan <b>jembatan keledai</b>, bukan kalimat utuh. Sebutkan poinnya dulu, buka kartu, lalu sesekali tulis ulang kerangka satu soal di kertas tanpa melihat dan cocokkan.</li>
+      <li>15-20 menit per hari lebih efektif daripada maraton sehari sebelum ujian. Pakai <b>Kuis</b> untuk menguji diri (termasuk konsep esai STSI4208 &amp; STDA4101) dan <b>Ringkas</b> untuk membaca cepat plus melihat diagram.</li>
+      <li>Untuk <b>STSI4208</b>: gunakan tab <b>Ujian</b> untuk membaca naskah soal asli PDF, menggambar ulang di kertas, mencentang checklist komponen wajib, lalu mencocokkan jawaban dan diagramnya (ketuk diagram untuk zoom 180%).</li>
+      <li>Kartu bertanda <b>Cek modul</b> jawabannya kurang pasti. Cocokkan dengan modul (BMP).</li>
+      <li>Di iPhone: buka lewat ikon di <b>Layar Utama</b> (Bagikan -&gt; Tambah ke Layar Utama). Progres tersimpan di perangkat ini; jangan hapus data situs Safari.</li>
     </ul>
   </details>
 
   <footer class="foot">
     <div id="sync">Progres disimpan di browser ini.</div>
-    <div class="row" id="resetrow"><button class="linkbtn danger" id="reset">Atur ulang progres…</button></div>
+    <div class="row" id="resetrow"><button type="button" class="linkbtn danger" id="reset">Atur ulang progres...</button></div>
   </footer>
 </div>
 
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+  <div class="lb-bar">
+    <div id="lb-title" class="lb-title"></div>
+    <div class="lb-controls">
+      <button type="button" id="lb-zoom" class="lb-btn" aria-pressed="false">Perbesar 180%</button>
+      <button type="button" id="lb-close" class="lb-btn primary">Tutup</button>
+    </div>
+  </div>
+  <div class="lb-stage" id="lb-stage">
+    <img id="lb-img" alt="">
+    <div id="lb-err" class="img-err" role="alert" hidden>Gagal memuat gambar diagram. Periksa koneksi atau folder images/.</div>
+  </div>
+</div>
+
 <script id="data" type="application/json">/*__DATA__*/</script>
+<script id="quiz-data" type="application/json">/*__QUIZ_DATA__*/</script>
+<script id="exam-data" type="application/json">/*__EXAM_DATA__*/</script>
 <script>
 (function () {
   "use strict";
   const COURSES = { EMBS4101: "Pengantar Manajemen", STSI4402: "Tata Kelola TI", STSI4403: "Audit SI", STSI4409: "Data Warehouse", STDA4101: "Pengantar Sains Data (esai)", STSI4208: "Analisis & Perancangan Sistem (esai)" };
+  const IMG_BASE = "/*__IMG_BASE__*/";
   const RAW = JSON.parse(document.getElementById("data").textContent);
-  const CARDS = RAW.map(r => ({ id: r[0] + "-" + r[1], course: r[0], no: r[1], topic: r[2], cue: r[3], ans: r[4], letter: r[5], flag: !!r[6], mn: r[7] || "", ref: r[8] || "", essay: !r[5] }));
+  const ESSAY_QUIZ = JSON.parse(document.getElementById("quiz-data").textContent);
+  const EXAMS = JSON.parse(document.getElementById("exam-data").textContent);
+  const CARDS = RAW.map(r => ({ id: r[0] + "-" + r[1], course: r[0], no: r[1], topic: r[2], cue: r[3], ans: r[4], letter: r[5], flag: !!r[6], mn: r[7] || "", ref: r[8] || "", img: r[9] || "", essay: !r[5] }));
   document.getElementById("subtitle").textContent = "Latihan soal 2026.2 · " + CARDS.filter(c => !c.essay).length + " pilihan ganda + " + CARDS.filter(c => c.essay).length + " kartu esai";
   const BY_ID = new Map(CARDS.map(c => [c.id, c]));
   const INTERVAL = [0, 0, 1, 3, 7, 16];
   const NEW_PER_SESSION = 25;
-  const LS_PROG = "kh-s7-progress-v1", LS_PREF = "kh-s7-prefs-v1";
+  const LS_PROG = "kh-s7-progress-v1", LS_PREF = "kh-s7-prefs-v1", LS_EXAM = "kh-s7-exam-v1";
 
   const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
   const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
@@ -186,11 +276,137 @@ button { cursor: pointer; }
 
   // progress: id -> [box, dueDay, seen, wrong, timestamp]
   let prog = lsGet(LS_PROG) || {};
-  const prefs = Object.assign({ course: "ALL", mode: "kartu" }, lsGet(LS_PREF) || {});
+  let examChecks = lsGet(LS_EXAM) || {};
+  const prefs = Object.assign({ course: "ALL", mode: "kartu", theme: "auto", examVer: "Soal 1", examNo: 1 }, lsGet(LS_PREF) || {});
+  if (!["kartu", "kuis", "ujian", "ringkas"].includes(prefs.mode)) prefs.mode = "kartu";
   const P = id => prog[id] || [0, 0, 0, 0, 0];
   const dirty = new Set();
 
+  // ---------- theme toggle
+  const darkMq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  const themeBtn = document.getElementById("theme-toggle");
+  function isDarkActive() {
+    if (prefs.theme === "dark") return true;
+    if (prefs.theme === "light") return false;
+    return !!(darkMq && darkMq.matches);
+  }
+  function applyTheme() {
+    const dark = isDarkActive();
+    if (prefs.theme === "light" || prefs.theme === "dark") {
+      document.documentElement.setAttribute("data-theme", prefs.theme);
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    themeBtn.textContent = dark ? "Mode Terang" : "Mode Gelap";
+    themeBtn.setAttribute("aria-pressed", String(dark));
+    themeBtn.setAttribute("aria-label", dark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
+    const metas = document.querySelectorAll('meta[name="theme-color"]');
+    metas.forEach(m => m.setAttribute("content", dark ? "#0e131b" : "#eef2f8"));
+  }
+  themeBtn.addEventListener("click", () => {
+    prefs.theme = isDarkActive() ? "light" : "dark";
+    lsSet(LS_PREF, prefs);
+    applyTheme();
+  });
+  if (darkMq && darkMq.addEventListener) {
+    darkMq.addEventListener("change", () => { if (prefs.theme === "auto") applyTheme(); });
+  } else if (darkMq && darkMq.addListener) {
+    darkMq.addListener(() => { if (prefs.theme === "auto") applyTheme(); });
+  }
+  applyTheme();
+
+  // ---------- lightbox
+  const lb = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lb-img");
+  const lbErr = document.getElementById("lb-err");
+  const lbTitle = document.getElementById("lb-title");
+  const lbZoom = document.getElementById("lb-zoom");
+  const lbClose = document.getElementById("lb-close");
+  const lbStage = document.getElementById("lb-stage");
+  let lbTrigger = null;
+
+  function setLbZoom(zoomed) {
+    lb.classList.toggle("zoomed", zoomed);
+    lbZoom.setAttribute("aria-pressed", String(zoomed));
+    lbZoom.textContent = zoomed ? "Pas layar" : "Perbesar 180%";
+  }
+  function openLightbox(src, title, triggerEl) {
+    lbTrigger = triggerEl || document.activeElement;
+    lbTitle.textContent = title || "Diagram STSI4208";
+    lbErr.hidden = true;
+    lbImg.hidden = false;
+    lbImg.alt = title || "Diagram";
+    lbImg.src = src;
+    setLbZoom(false);
+    lb.hidden = false;
+    document.body.classList.add("lb-open");
+    lbStage.scrollTop = 0;
+    lbStage.scrollLeft = 0;
+    lbClose.focus();
+  }
+  function closeLightbox() {
+    if (lb.hidden) return;
+    lb.hidden = true;
+    document.body.classList.remove("lb-open");
+    lbImg.removeAttribute("src");
+    if (lbTrigger && typeof lbTrigger.focus === "function" && document.contains(lbTrigger)) {
+      lbTrigger.focus();
+    }
+    lbTrigger = null;
+  }
+  lbImg.addEventListener("error", () => {
+    lbImg.hidden = true;
+    lbErr.hidden = false;
+  });
+  lbZoom.addEventListener("click", () => {
+    setLbZoom(!lb.classList.contains("zoomed"));
+    lbStage.scrollTop = 0;
+    lbStage.scrollLeft = 0;
+  });
+  lbClose.addEventListener("click", closeLightbox);
+  lbStage.addEventListener("click", e => {
+    if (e.target === lbStage && !lb.classList.contains("zoomed")) closeLightbox();
+  });
+
+  function makeDiagram(src, caption, compact) {
+    const fig = el("figure", "diagram-box" + (compact ? " compact" : ""));
+    const trig = el("button", "diagram-trig");
+    trig.type = "button";
+    trig.setAttribute("aria-label", "Perbesar diagram: " + (caption || "diagram"));
+    const img = document.createElement("img");
+    const fullSrc = IMG_BASE + src;
+    img.src = fullSrc;
+    img.alt = caption || "Diagram";
+    img.loading = "lazy";
+    img.decoding = "async";
+    const err = el("div", "img-err", "Gambar gagal dimuat (" + src + ").");
+    err.setAttribute("role", "alert");
+    err.hidden = true;
+    img.addEventListener("error", () => {
+      img.hidden = true;
+      trig.disabled = true;
+      trig.style.cursor = "default";
+      err.hidden = false;
+    });
+    trig.addEventListener("click", () => { if (!img.hidden) openLightbox(fullSrc, caption, trig); });
+    trig.appendChild(img);
+    fig.appendChild(trig);
+    fig.appendChild(err);
+
+    const cap = el("figcaption", "diagram-cap");
+    cap.appendChild(el("span", null, compact ? "Ketuk untuk perbesar diagram" : (caption || "Diagram referensi")));
+    if (!compact) {
+      const zb = el("button", "diagram-zoom-btn", "Perbesar diagram");
+      zb.type = "button";
+      zb.addEventListener("click", () => { if (!img.hidden) openLightbox(fullSrc, caption, zb); });
+      cap.appendChild(zb);
+    }
+    fig.appendChild(cap);
+    return fig;
+  }
+
   function rate(card, kind) {
+    if (!card) return;
     const [b0, , n, w] = P(card.id); const t = today();
     let b, d, w2 = w;
     if (kind === "lupa") { b = 1; d = t; w2 = w + 1; }
@@ -237,11 +453,13 @@ button { cursor: pointer; }
   }
   function cramSession() { session = { queue: shuffle(scope().map(c => c.id)).slice(0, 20), revealed: false, done: 0, cram: true }; }
 
-  function metaRow(card) {
+  function metaRow(card, extraText) {
     const m = el("div", "meta");
-    m.appendChild(el("span", "code", card.course)); m.appendChild(el("span", "mono", (card.essay ? "Esai " : "No. ") + card.no));
+    m.appendChild(el("span", "code", card.course));
+    m.appendChild(el("span", "mono", (card.essay ? "Esai " : "No. ") + card.no));
     m.appendChild(el("span", "topic", card.topic));
-    if (card.flag) m.appendChild(el("span", "flag", "⚠️ cek modul"));
+    if (extraText) m.appendChild(el("span", "mono", extraText));
+    if (card.flag) m.appendChild(el("span", "flag", "Cek modul"));
     const dots = el("span", "boxdots"); dots.setAttribute("aria-label", "Kotak " + P(card.id)[0] + " dari 5");
     for (let i = 1; i <= 5; i++) dots.appendChild(el("i", i <= P(card.id)[0] ? "on" : ""));
     m.appendChild(dots); return m;
@@ -251,6 +469,7 @@ button { cursor: pointer; }
     if (card.essay) {
       a.appendChild(el("div", "label", "Poin jawaban"));
       a.appendChild(el("div", "lines", card.ans));
+      if (card.img) a.appendChild(makeDiagram(card.img, card.cue + " (" + card.ref + ")", false));
       if (card.mn) { const m = el("div", "mn"); m.append("Jembatan keledai: "); m.appendChild(el("mark", null, card.mn)); a.appendChild(m); }
       a.appendChild(el("div", "ref", "Esai " + card.course + " · " + card.ref));
       return a;
@@ -270,8 +489,8 @@ button { cursor: pointer; }
       box.appendChild(el("h3", null, session.done ? "Sesi selesai. Mantap!" : "Tidak ada kartu jatuh tempo"));
       box.appendChild(el("p", null, session.done ? session.done + " kartu dilatih. Kartu yang diingat akan muncul lagi sesuai jadwal." : "Semua kartu di pilihan ini sudah dilatih untuk hari ini."));
       const acts = el("div", "row");
-      if (freshLeft) { const b = el("button", "btn primary", "Tambah " + Math.min(NEW_PER_SESSION, freshLeft) + " kartu baru"); b.addEventListener("click", () => { buildSession(NEW_PER_SESSION); renderAll(); }); acts.appendChild(b); }
-      const c = el("button", "btn", "Latihan acak 20 kartu"); c.addEventListener("click", () => { cramSession(); renderAll(); }); acts.appendChild(c);
+      if (freshLeft) { const b = el("button", "btn primary", "Tambah " + Math.min(NEW_PER_SESSION, freshLeft) + " kartu baru"); b.type = "button"; b.addEventListener("click", () => { buildSession(NEW_PER_SESSION); renderAll(); }); acts.appendChild(b); }
+      const c = el("button", "btn", "Latihan acak 20 kartu"); c.type = "button"; c.addEventListener("click", () => { cramSession(); renderAll(); }); acts.appendChild(c);
       box.appendChild(acts); view.appendChild(box); return;
     }
     const card = BY_ID.get(session.queue[0]);
@@ -280,13 +499,15 @@ button { cursor: pointer; }
     box.appendChild(el("p", "cue", card.cue));
     const acts = el("div", "actions");
     if (!session.revealed) {
-      const b = el("button", "btn primary"); b.id = "reveal"; b.append("Lihat jawaban"); b.appendChild(el("small", null, (card.essay ? "Sebutkan poinnya dulu (lisan/tulis)" : "Jawab dulu di kepala") + " · Spasi"));
+      const b = el("button", "btn primary"); b.type = "button"; b.id = "reveal"; b.append("Lihat jawaban");
+      const subHint = card.img ? "Sebutkan poin & bayangkan diagramnya dulu · Spasi" : (card.essay ? "Sebutkan poinnya dulu (lisan/tulis) · Spasi" : "Jawab dulu di kepala · Spasi");
+      b.appendChild(el("small", null, subHint));
       b.addEventListener("click", reveal); acts.appendChild(b);
     } else {
       box.appendChild(answerBlock(card));
       acts.classList.add("three");
       [["lupa", "Lupa", "1 · ulang sesi ini"], ["ragu", "Ragu", "2 · besok"], ["ingat", "Ingat", "3 · " + INTERVAL[Math.min(5, Math.max(2, P(card.id)[0] + 1))] + " hari"]].forEach(([k, label, sub]) => {
-        const b = el("button", "btn " + k); b.append(label); b.appendChild(el("small", null, sub)); b.addEventListener("click", () => answer(k)); acts.appendChild(b);
+        const b = el("button", "btn " + k); b.type = "button"; b.append(label); b.appendChild(el("small", null, sub)); b.addEventListener("click", () => answer(k)); acts.appendChild(b);
       });
     }
     box.appendChild(acts);
@@ -306,32 +527,83 @@ button { cursor: pointer; }
     const r = document.getElementById("reveal"); if (r && !matchMedia("(hover: none)").matches) r.focus();
   }
 
-  // ---------- quiz
-  let quizState = null; // {card, options, picked, score, total}
+  // ---------- quiz (MC + essay concept quiz)
+  let quizState = null; // {kind: "mc"|"essay", card, quiz?, options, right, picked, score, total}
+  let lastQuizId = null;
+
+  function pickWeighted(items) {
+    let total = items.reduce((s, x) => s + x.w, 0), r = Math.random() * total;
+    for (const x of items) { r -= x.w; if (r <= 0) return x; }
+    return items[0];
+  }
+
   function nextQuestion(keepScore) {
-    const cs = scope().filter(c => !c.essay);
-    if (!cs.length) { quizState = { none: true, score: 0, total: 0 }; return; }
-    const weighted = cs.map(c => ({ c, w: 1 + (5 - P(c.id)[0]) * 2 + P(c.id)[3] }));
-    let total = weighted.reduce((s, x) => s + x.w, 0), r = Math.random() * total, card = weighted[0].c;
-    for (const x of weighted) { r -= x.w; if (r <= 0) { card = x.c; break; } }
+    const mcCards = scope().filter(c => !c.essay);
+    const eqItems = ESSAY_QUIZ.filter(q => prefs.course === "ALL" || q.course === prefs.course);
+    const candidates = [];
+
+    mcCards.forEach(c => {
+      let w = 1 + (5 - P(c.id)[0]) * 2 + P(c.id)[3];
+      if (lastQuizId === c.id) w *= 0.05;
+      candidates.push({ kind: "mc", item: c, w });
+    });
+    eqItems.forEach(q => {
+      const c = BY_ID.get(q.cardId);
+      const pid = c ? c.id : q.id;
+      let w = 1 + (5 - P(pid)[0]) * 2 + P(pid)[3];
+      if (prefs.course === "ALL") w *= 1.5;
+      if (lastQuizId === q.id) w *= 0.05;
+      candidates.push({ kind: "essay", item: q, card: c, w });
+    });
+
+    if (!candidates.length) { quizState = { none: true, score: 0, total: 0 }; return; }
+    const picked = pickWeighted(candidates);
+    const score = keepScore && quizState ? quizState.score : 0;
+    const total = keepScore && quizState ? quizState.total : 0;
+
+    if (picked.kind === "essay") {
+      const q = picked.item;
+      const right = q.opts[q.ans];
+      lastQuizId = q.id;
+      quizState = { kind: "essay", quiz: q, card: picked.card || null, options: shuffle(q.opts.slice()), right, picked: null, score, total };
+      return;
+    }
+
+    const card = picked.item;
+    lastQuizId = card.id;
     const right = clean(card.ans);
     const pool = CARDS.filter(c => c.course === card.course && c.id !== card.id && !c.essay);
     const same = shuffle(pool.filter(c => c.topic === card.topic)), other = shuffle(pool.filter(c => c.topic !== card.topic));
     const opts = [right];
     for (const c of same.concat(other)) { const t = clean(c.ans); if (!opts.some(o => o.toLowerCase() === t.toLowerCase())) opts.push(t); if (opts.length === 4) break; }
-    quizState = { card, options: shuffle(opts), right, picked: null, score: keepScore ? quizState.score : 0, total: keepScore ? quizState.total : 0 };
+    quizState = { kind: "mc", card, options: shuffle(opts), right, picked: null, score, total };
   }
+
   function renderKuis(view) {
     if (!quizState) nextQuestion(false);
     if (quizState.none) {
-      const box = el("div", "card empty"); box.appendChild(el("h3", null, "Kuis hanya untuk pilihan ganda"));
-      box.appendChild(el("p", null, "Kartu esai dilatih lewat mode Kartu: sebutkan poinnya, buka, lalu nilai diri. Pilih mata kuliah pilihan ganda untuk kuis."));
+      const box = el("div", "card empty"); box.appendChild(el("h3", null, "Belum ada soal kuis untuk pilihan ini"));
+      box.appendChild(el("p", null, "Silakan pilih mata kuliah lain atau Semua untuk mulai berlatih kuis."));
       view.appendChild(box); return;
     }
-    const q = quizState, card = q.card;
+    const q = quizState;
     const box = el("article", "card");
-    box.appendChild(metaRow(card));
-    box.appendChild(el("p", "cue", card.cue));
+    if (q.kind === "essay") {
+      if (q.card) {
+        box.appendChild(metaRow(q.card, q.quiz.ref));
+      } else {
+        const m = el("div", "meta");
+        m.appendChild(el("span", "code", q.quiz.course));
+        m.appendChild(el("span", "topic", q.quiz.topic));
+        m.appendChild(el("span", "mono", q.quiz.ref));
+        box.appendChild(m);
+      }
+      box.appendChild(el("p", "cue", q.quiz.q));
+    } else {
+      box.appendChild(metaRow(q.card));
+      box.appendChild(el("p", "cue", q.card.cue));
+    }
+
     const list = el("div", "opts");
     q.options.forEach((o, i) => {
       const b = el("button", "opt"); b.type = "button";
@@ -340,35 +612,181 @@ button { cursor: pointer; }
       b.addEventListener("click", () => pick(i)); list.appendChild(b);
     });
     box.appendChild(list);
+
     if (q.picked != null) {
       const ok = q.options[q.picked] === q.right;
-      box.appendChild(el("div", "feedback " + (ok ? "ok" : "no"), ok ? "Benar! (pilihan " + card.letter + " di latihan)" : "Belum tepat. Jawaban: " + card.ans));
-      if (card.flag) box.appendChild(el("div", "note", "Jawaban ini kurang pasti; cocokkan dengan modul."));
-      const acts = el("div", "actions"); const n = el("button", "btn primary"); n.id = "next"; n.append("Soal berikutnya"); n.appendChild(el("small", null, "Enter"));
+      if (q.kind === "essay") {
+        box.appendChild(el("div", "feedback " + (ok ? "ok" : "no"), ok ? "Benar!" : "Belum tepat. Jawaban: " + q.right));
+        if (q.quiz.exp) box.appendChild(el("div", "quiz-exp", q.quiz.exp));
+        if (q.quiz.img) box.appendChild(makeDiagram(q.quiz.img, q.quiz.topic + " (" + q.quiz.ref + ")", false));
+      } else {
+        box.appendChild(el("div", "feedback " + (ok ? "ok" : "no"), ok ? "Benar! (pilihan " + q.card.letter + " di latihan)" : "Belum tepat. Jawaban: " + q.card.ans));
+        if (q.card.flag) box.appendChild(el("div", "note", "Jawaban ini kurang pasti; cocokkan dengan modul."));
+      }
+      const acts = el("div", "actions"); const n = el("button", "btn primary"); n.type = "button"; n.id = "next"; n.append("Soal berikutnya"); n.appendChild(el("small", null, "Enter"));
       n.addEventListener("click", () => { nextQuestion(true); renderAll(); const f = document.querySelector(".opt"); if (f && !matchMedia("(hover: none)").matches) f.focus(); });
       acts.appendChild(n); box.appendChild(acts);
     }
     view.appendChild(box);
     const h = el("div", "hint");
     h.appendChild(el("span", null, "Skor sesi: " + q.score + " / " + q.total));
-    h.appendChild(el("span", null, "Pilihan kuis diambil dari jawaban soal lain di mata kuliah yang sama"));
+    h.appendChild(el("span", null, q.kind === "essay" ? "Kuis konsep & diagram esai · progres tersimpan ke kartu terkait" : "Pilihan kuis diambil dari jawaban soal lain di mata kuliah yang sama"));
     view.appendChild(h);
   }
   function pick(i) {
     const q = quizState; if (!q || q.picked != null) return;
     q.picked = i; q.total++; const ok = q.options[i] === q.right; if (ok) q.score++;
-    rate(q.card, ok ? "ingat" : "lupa");
+    if (q.card) rate(q.card, ok ? "ingat" : "lupa");
     renderAll(); const n = document.getElementById("next"); if (n && !matchMedia("(hover: none)").matches) n.focus();
+  }
+
+  // ---------- exam simulation (STSI4208_20262.pdf)
+  const examRevealed = {};
+  function renderUjian(view) {
+    if (prefs.course !== "ALL" && prefs.course !== "STSI4208") {
+      const box = el("div", "card empty");
+      box.appendChild(el("h3", null, "Simulasi naskah ujian tersedia untuk STSI4208"));
+      box.appendChild(el("p", null, "Mata kuliah " + prefs.course + " belum memiliki naskah simulasi ujian uraian di tab ini. Anda dapat membuka simulasi STSI4208 (6 soal asli PDF) atau berlatih kuis " + prefs.course + "."));
+      const acts = el("div", "row");
+      const b1 = el("button", "btn primary", "Buka Simulasi Ujian STSI4208"); b1.type = "button";
+      b1.addEventListener("click", () => { prefs.course = "STSI4208"; prefs.mode = "ujian"; lsSet(LS_PREF, prefs); session = null; quizState = null; renderAll(); });
+      const b2 = el("button", "btn", "Mulai Kuis " + prefs.course); b2.type = "button";
+      b2.addEventListener("click", () => { prefs.mode = "kuis"; lsSet(LS_PREF, prefs); quizState = null; renderAll(); });
+      acts.appendChild(b1); acts.appendChild(b2);
+      box.appendChild(acts); view.appendChild(box); return;
+    }
+
+    const stsiExams = EXAMS.filter(x => x.course === "STSI4208");
+    if (!stsiExams.length) {
+      const box = el("div", "card empty");
+      box.appendChild(el("h3", null, "Data naskah ujian belum dimuat"));
+      box.appendChild(el("p", null, "Pastikan file exams.json tersedia lalu jalankan build ulang."));
+      view.appendChild(box); return;
+    }
+
+    const nav = el("div", "exam-nav");
+    const verRow = el("div", "row");
+    verRow.setAttribute("role", "group");
+    verRow.setAttribute("aria-label", "Pilih paket soal");
+    ["Soal 1", "Soal 2"].forEach(ver => {
+      const b = el("button", "chip", ver + " (100 poin)"); b.type = "button";
+      b.setAttribute("aria-pressed", String(prefs.examVer === ver));
+      b.addEventListener("click", () => { prefs.examVer = ver; lsSet(LS_PREF, prefs); renderAll(); });
+      verRow.appendChild(b);
+    });
+    nav.appendChild(verRow);
+
+    const numRow = el("div", "row");
+    numRow.setAttribute("role", "group");
+    numRow.setAttribute("aria-label", "Pilih nomor soal");
+    const verExams = stsiExams.filter(x => x.version === prefs.examVer).sort((a, b) => a.no - b.no);
+    verExams.forEach(item => {
+      const b = el("button", "chip", "No. " + item.no + " (" + item.score + ")"); b.type = "button";
+      b.setAttribute("aria-pressed", String(prefs.examNo === item.no));
+      b.addEventListener("click", () => { prefs.examNo = item.no; lsSet(LS_PREF, prefs); renderAll(); });
+      numRow.appendChild(b);
+    });
+    nav.appendChild(numRow);
+    view.appendChild(nav);
+
+    const exam = verExams.find(x => x.no === prefs.examNo) || verExams[0];
+    const box = el("article", "card");
+    const meta = el("div", "meta");
+    meta.appendChild(el("span", "code", exam.course));
+    meta.appendChild(el("span", "mono", exam.version + " · No. " + exam.no));
+    meta.appendChild(el("span", "topic", "Skor " + exam.score));
+    box.appendChild(meta);
+    box.appendChild(el("p", "cue", exam.title));
+
+    const promptBox = el("div", "exam-prompt");
+    promptBox.appendChild(el("div", "label", "Naskah soal asli (STSI4208_20262.pdf)"));
+    promptBox.appendChild(el("div", "prompt-text", exam.prompt));
+    box.appendChild(promptBox);
+
+    const hintDet = el("details", "hint-box");
+    hintDet.appendChild(el("summary", null, "Lihat petunjuk & jembatan keledai"));
+    hintDet.appendChild(el("div", "lines", exam.hint));
+    box.appendChild(hintDet);
+
+    const saved = Array.isArray(examChecks[exam.id]) ? examChecks[exam.id] : [];
+    const checks = exam.checklist.map((_, i) => !!saved[i]);
+    const doneCount = checks.filter(Boolean).length;
+
+    const chHead = el("div", "check-head");
+    chHead.appendChild(el("div", "label", "Checklist komponen wajib"));
+    const cRight = el("div", "row");
+    const countEl = el("span", "check-count", doneCount + " / " + exam.checklist.length + " komponen terpenuhi");
+    cRight.appendChild(countEl);
+    const clrBtn = el("button", "linkbtn", "Atur ulang checklist");
+    clrBtn.type = "button";
+    clrBtn.disabled = doneCount === 0;
+    clrBtn.addEventListener("click", () => {
+      delete examChecks[exam.id];
+      lsSet(LS_EXAM, examChecks);
+      renderAll();
+    });
+    cRight.appendChild(clrBtn);
+    chHead.appendChild(cRight);
+    box.appendChild(chHead);
+
+    const cl = el("div", "checklist");
+    exam.checklist.forEach((text, i) => {
+      const lbl = el("label", "check-item" + (checks[i] ? " done" : ""));
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = checks[i];
+      cb.addEventListener("change", () => {
+        const arr = exam.checklist.map((_, j) => (j === i ? cb.checked : !!(examChecks[exam.id] && examChecks[exam.id][j])));
+        examChecks[exam.id] = arr;
+        lsSet(LS_EXAM, examChecks);
+        renderAll();
+      });
+      const txtWrap = el("span");
+      txtWrap.appendChild(document.createTextNode(text));
+      if (checks[i]) txtWrap.appendChild(el("span", "check-tag", "Terpenuhi"));
+      lbl.appendChild(cb);
+      lbl.appendChild(txtWrap);
+      cl.appendChild(lbl);
+    });
+    box.appendChild(cl);
+
+    const isOpen = !!examRevealed[exam.id];
+    const tog = el("button", "btn primary", isOpen ? "Sembunyikan jawaban lengkap" : "Lihat jawaban lengkap & diagram");
+    tog.type = "button";
+    tog.setAttribute("aria-expanded", String(isOpen));
+    tog.addEventListener("click", () => {
+      examRevealed[exam.id] = !isOpen;
+      renderAll();
+    });
+    box.appendChild(tog);
+
+    if (isOpen) {
+      const secWrap = el("div", "exam-sections");
+      exam.sections.forEach(sec => {
+        const sEl = el("section", "exam-sec");
+        sEl.appendChild(el("h3", null, sec.heading));
+        sEl.appendChild(el("div", "sec-body", sec.body));
+        if (sec.img) sEl.appendChild(makeDiagram(sec.img, sec.caption || sec.heading, false));
+        secWrap.appendChild(sEl);
+      });
+      box.appendChild(secWrap);
+    }
+
+    view.appendChild(box);
+    const h = el("div", "hint");
+    h.appendChild(el("span", null, "Coba gambar diagram di kertas dulu sebelum membuka jawaban."));
+    h.appendChild(el("span", null, "Checklist tersimpan di browser ini."));
+    view.appendChild(h);
   }
 
   // ---------- summary list
   let listFilter = { q: "", only: "all" };
   function renderRingkas(view) {
     const tools = el("div", "tools");
-    const s = el("input"); s.type = "search"; s.id = "search"; s.placeholder = "Cari kata kunci (mis. COSO, heuristik, OLAP)…"; s.value = listFilter.q; s.setAttribute("aria-label", "Cari kartu");
+    const s = el("input"); s.type = "search"; s.id = "search"; s.placeholder = "Cari kata kunci (mis. COSO, DFD, Soal 1, OLAP)..."; s.value = listFilter.q; s.setAttribute("aria-label", "Cari kartu");
     s.addEventListener("input", () => { listFilter.q = s.value; drawList(); });
     tools.appendChild(s);
-    [["all", "Semua"], ["weak", "Belum hafal"], ["flag", "⚠️ saja"]].forEach(([k, label]) => {
+    [["all", "Semua"], ["weak", "Belum hafal"], ["flag", "Cek modul"]].forEach(([k, label]) => {
       const b = el("button", "chip", label); b.type = "button"; b.setAttribute("aria-pressed", String(listFilter.only === k));
       b.addEventListener("click", () => { listFilter.only = k; renderAll(); const f = document.getElementById("search"); if (f && listFilter.q) f.focus(); });
       tools.appendChild(b);
@@ -380,7 +798,7 @@ button { cursor: pointer; }
   function drawList() {
     const out = document.getElementById("list"); if (!out) return; out.textContent = "";
     const q = listFilter.q.trim().toLowerCase();
-    const cs = scope().filter(c => (listFilter.only !== "flag" || c.flag) && (listFilter.only !== "weak" || P(c.id)[0] < 3) && (!q || (c.cue + " " + c.ans + " " + c.topic + " " + c.mn).toLowerCase().includes(q)));
+    const cs = scope().filter(c => (listFilter.only !== "flag" || c.flag) && (listFilter.only !== "weak" || P(c.id)[0] < 3) && (!q || (c.cue + " " + c.ans + " " + c.topic + " " + c.mn + " " + c.ref).toLowerCase().includes(q)));
     if (!cs.length) { const e = el("div", "empty"); e.appendChild(el("h3", null, "Tidak ada kartu yang cocok")); e.appendChild(el("p", null, "Coba kata kunci lain atau ganti filter.")); out.appendChild(e); return; }
     const groups = new Map();
     cs.forEach(c => { const k = c.course + " · " + c.topic; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
@@ -388,10 +806,11 @@ button { cursor: pointer; }
       const g = el("section", "group"); const h = el("h2", null, k.split(" · ")[1]); h.appendChild(el("small", "mono", k.split(" · ")[0] + " · " + groups.get(k).length)); g.appendChild(h);
       groups.get(k).sort((a, b) => a.no - b.no).forEach(c => {
         const it = el("div", "item");
-        it.appendChild(el("div", "no", (c.essay ? "Esai " : "No.") + c.no + (c.flag ? " ⚠️" : "")));
+        it.appendChild(el("div", "no", (c.essay ? "Esai " : "No.") + c.no + (c.flag ? " (cek modul)" : "")));
         it.appendChild(el("div", "q", c.cue));
         if (c.essay) {
           it.appendChild(el("div", "a lines", c.ans));
+          if (c.img) it.appendChild(makeDiagram(c.img, c.cue + (c.ref ? " (" + c.ref + ")" : ""), true));
           if (c.mn) { const m = el("div", "a mn"); m.appendChild(el("mark", null, c.mn)); it.appendChild(m); }
         } else { const a = el("div", "a"); a.appendChild(el("mark", null, c.ans)); a.append(" "); a.appendChild(el("span", "st mono", "(" + c.letter + ")")); it.appendChild(a); }
         g.appendChild(it);
@@ -405,17 +824,31 @@ button { cursor: pointer; }
     renderCourses(); renderStats();
     document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.mode === prefs.mode)));
     const view = document.getElementById("view"); view.textContent = "";
-    if (prefs.mode === "kuis") renderKuis(view); else if (prefs.mode === "ringkas") renderRingkas(view); else renderKartu(view);
+    if (prefs.mode === "kuis") renderKuis(view);
+    else if (prefs.mode === "ujian") renderUjian(view);
+    else if (prefs.mode === "ringkas") renderRingkas(view);
+    else renderKartu(view);
   }
 
   document.addEventListener("keydown", e => {
-    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!lb.hidden) {
+      if (e.key === "Escape") { e.preventDefault(); closeLightbox(); return; }
+      if (e.key === "Tab") {
+        const focusables = [lbZoom, lbClose];
+        const idx = focusables.indexOf(document.activeElement);
+        e.preventDefault();
+        if (e.shiftKey) focusables[idx <= 0 ? focusables.length - 1 : idx - 1].focus();
+        else focusables[(idx + 1) % focusables.length].focus();
+      }
+      return;
+    }
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") || e.metaKey || e.ctrlKey || e.altKey) return;
     if (prefs.mode === "kartu" && session) {
-      if ((e.key === " " || e.key === "Enter") && !session.revealed && session.queue.length) { e.preventDefault(); reveal(); }
+      if ((e.key === " " || e.key === "Enter") && !session.revealed && session.queue.length && e.target.tagName !== "BUTTON" && e.target.tagName !== "SUMMARY") { e.preventDefault(); reveal(); }
       else if (session.revealed && ["1", "2", "3"].includes(e.key)) { e.preventDefault(); answer({ 1: "lupa", 2: "ragu", 3: "ingat" }[e.key]); }
     } else if (prefs.mode === "kuis" && quizState) {
       if (quizState.options && quizState.picked == null && ["1", "2", "3", "4"].includes(e.key) && quizState.options[+e.key - 1]) { e.preventDefault(); pick(+e.key - 1); }
-      else if (quizState.options && quizState.picked != null && e.key === "Enter" && document.activeElement?.id !== "next") { e.preventDefault(); document.getElementById("next")?.click(); }
+      else if (quizState.options && quizState.picked != null && e.key === "Enter" && document.activeElement && document.activeElement.id !== "next") { e.preventDefault(); const nx = document.getElementById("next"); if (nx) nx.click(); }
     }
   });
 
@@ -423,13 +856,13 @@ button { cursor: pointer; }
   const resetRow = document.getElementById("resetrow");
   function drawReset(confirming) {
     resetRow.textContent = "";
-    if (!confirming) { const b = el("button", "linkbtn danger", "Atur ulang progres…"); b.id = "reset"; b.addEventListener("click", () => drawReset(true)); resetRow.appendChild(b); return; }
+    if (!confirming) { const b = el("button", "linkbtn danger", "Atur ulang progres..."); b.type = "button"; b.id = "reset"; b.addEventListener("click", () => drawReset(true)); resetRow.appendChild(b); return; }
     resetRow.appendChild(el("span", null, "Hapus progres " + (prefs.course === "ALL" ? "semua mata kuliah" : prefs.course) + "? Tidak bisa dibatalkan. "));
-    const y = el("button", "linkbtn danger", "Ya, hapus"); y.addEventListener("click", () => {
+    const y = el("button", "linkbtn danger", "Ya, hapus"); y.type = "button"; y.addEventListener("click", () => {
       scope().forEach(c => { if (prog[c.id]) { prog[c.id] = [0, 0, 0, 0, Date.now()]; dirty.add(c.course); } });
       lsSet(LS_PROG, prog); scheduleSync(); session = null; quizState = null; drawReset(false); renderAll();
     });
-    const n = el("button", "linkbtn", "Batal"); n.addEventListener("click", () => drawReset(false));
+    const n = el("button", "linkbtn", "Batal"); n.type = "button"; n.addEventListener("click", () => drawReset(false));
     resetRow.appendChild(y); resetRow.append(" · "); resetRow.appendChild(n);
   }
   drawReset(false);
@@ -466,7 +899,7 @@ button { cursor: pointer; }
       const [dbx, user] = await Promise.all([c.use("db"), c.use("user")]);
       if (!dbx || !user) return;
       uid = await user.id(); if (!uid) return; db = dbx;
-      setSync("Menyambung ke akun…");
+      setSync("Menyambung ke akun...");
       let answered = 0;
       const timer = setTimeout(() => { if (answered < Object.keys(COURSES).length) setSync("Penyimpanan akun belum tersambung. Progres tetap tersimpan di browser ini."); }, 10000);
       Object.keys(COURSES).forEach(course => {

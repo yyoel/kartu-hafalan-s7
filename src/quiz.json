@@ -1,0 +1,580 @@
+[
+  {
+    "id": "Q-STSI4208-1",
+    "course": "STSI4208",
+    "cardId": "STSI4208-1",
+    "topic": "DFD",
+    "ref": "Soal 1 & 2 No. 1",
+    "q": "Dalam notasi DFD Yourdon/DeMarco, simbol garis sejajar terbuka berkode D1, D2, ... melambangkan apa?",
+    "opts": [
+      "Data store (penyimpanan data)",
+      "Entitas eksternal (sumber/tujuan data)",
+      "Proses pengolahan data",
+      "Aliran data antarproses"
+    ],
+    "ans": 0,
+    "exp": "Garis sejajar terbuka berkode D1, D2, ... adalah data store. Lingkaran = proses, persegi panjang = entitas eksternal, panah berlabel = aliran data.",
+    "img": ""
+  },
+  {
+    "id": "Q-STSI4208-2",
+    "course": "STSI4208",
+    "cardId": "STSI4208-1",
+    "topic": "DFD",
+    "ref": "Soal 1 & 2 No. 1",
+    "q": "Pada notasi DFD Yourdon/DeMarco, bagaimana cara menggambarkan proses dan entitas eksternal?",
+    "opts": [
+      "Proses = lingkaran bernomor; Entitas eksternal = persegi panjang",
+      "Proses = persegi panjang tumpul; Entitas eksternal = lingkaran",
+      "Proses = belah ketupat; Entitas eksternal = trapesium",
+      "Proses = silinder; Entitas eksternal = jajaran genjang"
+    ],
+    "ans": 0,
+    "exp": "Pada Yourdon/DeMarco: lingkaran bernomor (0, 1.0, 3.1) adalah proses, sedangkan persegi panjang adalah entitas eksternal di luar sistem.",
+    "img": ""
+  },
+  {
+    "id": "Q-STSI4208-3",
+    "course": "STSI4208",
+    "cardId": "STSI4208-2",
+    "topic": "DFD",
+    "ref": "Soal 1 & 2 No. 1",
+    "q": "Komponen mana yang TIDAK boleh digambarkan pada Context Diagram (DFD Level 0)?",
+    "opts": [
+      "Data store (D1, D2, ...)",
+      "Proses 0 (seluruh sistem)",
+      "Entitas eksternal",
+      "Panah aliran data berlabel"
+    ],
+    "ans": 0,
+    "exp": "Aturan Context Diagram: hanya satu lingkaran proses (0), semua entitas eksternal beserta aliran masuk/keluarnya, dan tanpa data store.",
+    "img": ""
+  },
+  {
+    "id": "Q-STSI4208-4",
+    "course": "STSI4208",
+    "cardId": "STSI4208-3",
+    "topic": "DFD",
+    "ref": "Soal 1 & 2 No. 1",
+    "q": "Apa yang dimaksud dengan aturan balancing antara DFD Level 1 dan DFD Level 2?",
+    "opts": [
+      "Aliran data masuk dan keluar di Level 2 harus sama persis dengan proses induknya di Level 1",
+      "Jumlah proses di Level 2 harus sama dengan jumlah entitas eksternal di Context Diagram",
+      "Setiap data store di Level 1 wajib dipecah menjadi dua tabel di Level 2",
+      "Semua entitas eksternal hanya boleh menerima satu panah keluar"
+    ],
+    "ans": 0,
+    "exp": "Balancing memastikan rincian sub-proses di Level 2 (mis. 3.1-3.4) memiliki aliran masuk dan keluar yang konsisten dengan proses induknya (3.0) di Level 1.",
+    "img": ""
+  },
+  {
+    "id": "Q-STSI4208-5",
+    "course": "STSI4208",
+    "cardId": "STSI4208-4",
+    "topic": "DFD",
+    "ref": "Soal 1 & 2 No. 1-2",
+    "q": "Urutan pola umum proses sistem berbasis Barcode/QR yang dipakai pada semua kasus STSI4208 adalah:",
+    "opts": [
+      "Scan -> Validasi -> Notifikasi bila salah -> Simpan transaksi -> Update status/stok real-time -> Laporan",
+      "Laporan -> Scan -> Simpan transaksi -> Validasi -> Update status/stok real-time -> Notifikasi",
+      "Update status/stok -> Scan -> Notifikasi -> Validasi -> Simpan transaksi -> Laporan",
+      "Validasi -> Simpan transaksi -> Scan -> Laporan -> Update stok -> Notifikasi"
+    ],
+    "ans": 0,
+    "exp": "Pola intinya: Scan QR/Barcode, Validasi ke data master/dokumen, Notifikasi jika salah, Simpan transaksi, Update status/stok real-time, lalu buat Laporan.",
+    "img": ""
+  },
+  {
+    "id": "Q-STSI4208-6",
+    "course": "STSI4208",
+    "cardId": "STSI4208-17",
+    "topic": "DFD",
+    "ref": "Soal 1 No. 1a",
+    "q": "Pada Context Diagram Pengambilan Barang (DO) Soal 1 No. 1, siapa saja 5 entitas eksternal yang berinteraksi dengan sistem?",
+    "opts": [
+      "Pembeli, Admin Penjualan, Petugas Gudang (Picker), Manager Gudang, Bagian Pengiriman",
+      "Pembeli, Kasir, Kurir Eksternal, Direktur Keuangan, Pemasok",
+      "Admin Gudang, Kepala Perpustakaan, Petugas Gudang, Pemasok, Pembeli",
+      "Manager Gudang, Petugas Gudang, Bagian Pengiriman, Pemasok, Akuntan"
+    ],
+    "ans": 0,
+    "exp": "Kelima entitas di Context Diagram Soal 1 No. 1 adalah Pembeli, Admin Penjualan, Petugas Gudang (Picker), Manager Gudang, dan Bagian Pengiriman.",
+    "img": "images/stsi4208_s1_no1_context.png"
+  },
+  {
+    "id": "Q-STSI4208-7",
+    "course": "STSI4208",
+    "cardId": "STSI4208-17",
+    "topic": "DFD",
+    "ref": "Soal 1 No. 1a",
+    "q": "Pada Context Diagram Pengambilan Barang Soal 1 No. 1, aliran data apa yang keluar dari sistem menuju Bagian Pengiriman?",
+    "opts": [
+      "DO terverifikasi & barang siap kirim",
+      "Laporan pengambilan & stok real-time",
+      "Picking list, lokasi rak, dan notifikasi validasi",
+      "Konfirmasi pesanan & salinan DO"
+    ],
+    "ans": 0,
+    "exp": "Bagian Pengiriman menerima 'DO terverifikasi & barang siap kirim'. Laporan pengambilan & stok dikirim ke Manager Gudang, sedangkan picking list ke Petugas Gudang.",
+    "img": "images/stsi4208_s1_no1_context.png"
+  },
+  {
+    "id": "Q-STSI4208-8",
+    "course": "STSI4208",
+    "cardId": "STSI4208-17",
+    "topic": "DFD",
+    "ref": "Soal 1 No. 1a",
+    "q": "Aliran data masuk apa yang dikirim oleh Petugas Gudang (Picker) ke sistem pada Context Diagram Soal 1 No. 1?",
+    "opts": [
+      "Hasil scan QR rak, barcode barang & qty",
+      "Data pesanan & bukti pembayaran",
+      "Verifikasi pesanan & penerbitan DO",
+      "Surat jalan bermuatan armada"
+    ],
+    "ans": 0,
+    "exp": "Petugas Gudang memasukkan hasil scan QR lokasi rak, scan barcode barang, dan jumlah (qty), lalu menerima picking list, lokasi rak, dan notifikasi validasi.",
+    "img": "images/stsi4208_s1_no1_context.png"
+  },
+  {
+    "id": "Q-STSI4208-9",
+    "course": "STSI4208",
+    "cardId": "STSI4208-5",
+    "topic": "DFD",
+    "ref": "Soal 1 No. 1b",
+    "q": "Apa saja 4 data store (D1-D4) pada DFD Level 1 Pengambilan Barang Soal 1 No. 1?",
+    "opts": [
+      "D1 Pesanan, D2 Delivery Order, D3 Barang & Lokasi Rak, D4 Transaksi Pengambilan",
+      "D1 Anggota, D2 Buku, D3 Peminjaman, D4 Denda",
+      "D1 Pemasok, D2 Faktur, D3 Kendaraan, D4 Gaji Karyawan",
+      "D1 Pelanggan, D2 Pembayaran, D3 Gudang Pusat, D4 Retur"
+    ],
+    "ans": 0,
+    "exp": "Empat data store pada Soal 1 No. 1 adalah D1 Pesanan, D2 Delivery Order, D3 Barang & Lokasi Rak, dan D4 Transaksi Pengambilan.",
+    "img": "images/stsi4208_s1_no1_level1.png"
+  },
+  {
+    "id": "Q-STSI4208-10",
+    "course": "STSI4208",
+    "cardId": "STSI4208-18",
+    "topic": "DFD",
+    "ref": "Soal 1 No. 1b",
+    "q": "Pada DFD Level 1 Pengambilan Barang, Proses 2.0 (Buat Picking List) membaca data store mana saja?",
+    "opts": [
+      "D2 Delivery Order dan D3 Barang & Lokasi Rak",
+      "D1 Pesanan dan D4 Transaksi Pengambilan",
+      "D1 Anggota dan D3 Peminjaman",
+      "D4 Transaksi Pengambilan dan D2 Delivery Order"
+    ],
+    "ans": 0,
+    "exp": "Proses 2.0 membaca DO dari D2 dan data lokasi/stok barang dari D3 untuk menyusun picking list berisi item, jumlah, dan lokasi rak bagi petugas gudang.",
+    "img": "images/stsi4208_s1_no1_level1.png"
+  },
+  {
+    "id": "Q-STSI4208-11",
+    "course": "STSI4208",
+    "cardId": "STSI4208-18",
+    "topic": "DFD",
+    "ref": "Soal 1 No. 1b",
+    "q": "Proses mana di DFD Level 1 Soal 1 No. 1 yang langsung mengurangi stok di D3 secara real-time setelah barang diverifikasi?",
+    "opts": [
+      "Proses 4.0 Perbarui Stok Real-time",
+      "Proses 1.0 Kelola Pesanan & Terbitkan DO",
+      "Proses 2.0 Buat Picking List",
+      "Proses 5.0 Buat Laporan"
+    ],
+    "ans": 0,
+    "exp": "Proses 4.0 Perbarui Stok Real-time menerima data barang terambil dari Proses 3.0 dan langsung mengurangi stok pada D3 agar data langsung mutakhir.",
+    "img": "images/stsi4208_s1_no1_level1.png"
+  },
+  {
+    "id": "Q-STSI4208-12",
+    "course": "STSI4208",
+    "cardId": "STSI4208-6",
+    "topic": "DFD",
+    "ref": "Soal 1 No. 1c",
+    "q": "Urutan 4 sub-proses pada DFD Level 2 Proses 3.0 (Verifikasi Pengambilan Barang) adalah:",
+    "opts": [
+      "3.1 Scan QR Lokasi Rak -> 3.2 Scan Barcode Barang -> 3.3 Cocokkan Item & Qty dengan DO -> 3.4 Konfirmasi & Simpan Pengambilan",
+      "3.1 Scan Barcode Barang -> 3.2 Buat Picking List -> 3.3 Scan QR Rak -> 3.4 Buat Laporan",
+      "3.1 Terbitkan DO -> 3.2 Scan QR Rak -> 3.3 Update Stok -> 3.4 Kirim ke Pembeli",
+      "3.1 Cocokkan Qty -> 3.2 Scan QR Rak -> 3.3 Scan Barcode Barang -> 3.4 Cetak Faktur"
+    ],
+    "ans": 0,
+    "exp": "Urutan rincian Proses 3.0 adalah 3.1 Scan QR Lokasi Rak, 3.2 Scan Barcode Barang, 3.3 Cocokkan Item & Qty dengan DO, dan 3.4 Konfirmasi & Simpan Pengambilan.",
+    "img": "images/stsi4208_s1_no1_level2.png"
+  },
+  {
+    "id": "Q-STSI4208-13",
+    "course": "STSI4208",
+    "cardId": "STSI4208-6",
+    "topic": "DFD",
+    "ref": "Soal 1 No. 1c",
+    "q": "Dalam DFD Level 2 Proses 3.0 Soal 1 No. 1, kesalahan apa yang dicegah oleh sub-proses 3.1 Scan QR Lokasi Rak?",
+    "opts": [
+      "Mencegah salah lokasi pengambilan barang di gudang",
+      "Mencegah keterlambatan pengembalian buku",
+      "Mencegah salah hitung denda harian",
+      "Mencegah pembeli membatalkan pesanan"
+    ],
+    "ans": 0,
+    "exp": "Sub-proses 3.1 mencocokkan QR rak dengan D3 dan memunculkan notifikasi 'lokasi tidak valid' bila salah rak; sub-proses 3.3 mencegah salah item/jumlah.",
+    "img": "images/stsi4208_s1_no1_level2.png"
+  },
+  {
+    "id": "Q-STSI4208-14",
+    "course": "STSI4208",
+    "cardId": "STSI4208-20",
+    "topic": "DFD",
+    "ref": "Soal 2 No. 1a",
+    "q": "Pada Context Diagram Pengembalian Buku Soal 2 No. 1, siapa saja 3 entitas eksternalnya?",
+    "opts": [
+      "Anggota (Mahasiswa/Dosen), Petugas Perpustakaan, Kepala Perpustakaan",
+      "Pembeli, Admin Penjualan, Manager Gudang",
+      "Mahasiswa, Rektorat, Bagian Pengiriman",
+      "Petugas Gudang, Kurir, Kepala Perpustakaan"
+    ],
+    "ans": 0,
+    "exp": "Tiga entitas eksternal pada Context Diagram Soal 2 No. 1 adalah Anggota (Mahasiswa/Dosen), Petugas Perpustakaan, dan Kepala Perpustakaan.",
+    "img": "images/stsi4208_s2_no1_context.png"
+  },
+  {
+    "id": "Q-STSI4208-15",
+    "course": "STSI4208",
+    "cardId": "STSI4208-20",
+    "topic": "DFD",
+    "ref": "Soal 2 No. 1a",
+    "q": "Pada Context Diagram Pengembalian Buku Soal 2 No. 1, aliran data masuk dan keluar untuk entitas Anggota adalah:",
+    "opts": [
+      "Masuk: pembayaran denda | Keluar: bukti pengembalian & tagihan denda",
+      "Masuk: scan QR kartu anggota | Keluar: laporan pengembalian",
+      "Masuk: data pesanan buku | Keluar: picking list rak buku",
+      "Masuk: katalog buku baru | Keluar: status pemenuhan DO"
+    ],
+    "ans": 0,
+    "exp": "Anggota menyerahkan pembayaran denda ke sistem (aliran masuk) dan menerima bukti pengembalian serta tagihan denda (aliran keluar). Scan kartu & buku masuk dari Petugas.",
+    "img": "images/stsi4208_s2_no1_context.png"
+  },
+  {
+    "id": "Q-STSI4208-16",
+    "course": "STSI4208",
+    "cardId": "STSI4208-7",
+    "topic": "DFD",
+    "ref": "Soal 2 No. 1b",
+    "q": "Apa 4 proses DFD Level 1 dan 4 data store pada kasus Pengembalian Buku Soal 2 No. 1?",
+    "opts": [
+      "Proses 1.0 Identifikasi Anggota, 2.0 Proses Pengembalian Buku, 3.0 Hitung & Catat Denda, 4.0 Buat Laporan; Store D1 Anggota, D2 Buku, D3 Peminjaman, D4 Denda",
+      "Proses 1.0 Kelola Pesanan, 2.0 Picking List, 3.0 Verifikasi Scan, 4.0 Update Stok; Store D1 Pesanan, D2 DO, D3 Barang, D4 Transaksi",
+      "Proses 1.0 Pendaftaran, 2.0 Peminjaman, 3.0 Pengadaan Buku, 4.0 Pengiriman; Store D1 Anggota, D2 Supplier, D3 Katalog, D4 Kas",
+      "Proses 1.0 Scan Rak, 2.0 Scan Barang, 3.0 Cetak Surat Jalan, 4.0 Muat Armada; Store D1 Order, D2 Stok, D3 Kurir, D4 Laporan"
+    ],
+    "ans": 0,
+    "exp": "DFD Level 1 Soal 2 No. 1 memiliki 4 proses (1.0 Identifikasi Anggota, 2.0 Proses Pengembalian Buku, 3.0 Hitung & Catat Denda, 4.0 Buat Laporan) dan D1-D4 (Anggota, Buku, Peminjaman, Denda).",
+    "img": "images/stsi4208_s2_no1_level1.png"
+  },
+  {
+    "id": "Q-STSI4208-17",
+    "course": "STSI4208",
+    "cardId": "STSI4208-8",
+    "topic": "DFD",
+    "ref": "Soal 2 No. 1c",
+    "q": "Urutan sub-proses 2.1 sampai 2.4 pada DFD Level 2 Proses 2.0 Pengembalian Buku adalah:",
+    "opts": [
+      "2.1 Baca Barcode Buku -> 2.2 Cek Data Peminjaman -> 2.3 Hitung Keterlambatan -> 2.4 Perbarui Status & Cetak Bukti",
+      "2.1 Scan QR Kartu -> 2.2 Hitung Denda -> 2.3 Cetak Struk -> 2.4 Buat Laporan",
+      "2.1 Cek Data Anggota -> 2.2 Baca Barcode Buku -> 2.3 Simpan Denda -> 2.4 Update Stok Rak",
+      "2.1 Input Resi -> 2.2 Picking List -> 2.3 Validasi Barang -> 2.4 Cetak Manifest"
+    ],
+    "ans": 0,
+    "exp": "Sub-proses 2.0 terbagi menjadi 2.1 Baca Barcode Buku, 2.2 Cek Data Peminjaman, 2.3 Hitung Keterlambatan, dan 2.4 Perbarui Status & Cetak Bukti.",
+    "img": "images/stsi4208_s2_no1_level2.png"
+  },
+  {
+    "id": "Q-STSI4208-18",
+    "course": "STSI4208",
+    "cardId": "STSI4208-22",
+    "topic": "DFD",
+    "ref": "Soal 2 No. 1c",
+    "q": "Pada DFD Level 2 Pengembalian Buku, ke mana aliran 'hari terlambat (jika > 0)' dari sub-proses 2.3 diteruskan?",
+    "opts": [
+      "Ke Proses 3.0 Hitung & Catat Denda",
+      "Ke Data Store D1 Anggota",
+      "Langsung ke entitas Kepala Perpustakaan",
+      "Kembali ke sub-proses 2.1 Baca Barcode Buku"
+    ],
+    "ans": 0,
+    "exp": "Jika hari terlambat > 0, sub-proses 2.3 meneruskan jumlah hari terlambat ke Proses 3.0 (Hitung & Catat Denda), seimbang dengan aliran Level 1 antara 2.0 dan 3.0.",
+    "img": "images/stsi4208_s2_no1_level2.png"
+  },
+  {
+    "id": "Q-STSI4208-19",
+    "course": "STSI4208",
+    "cardId": "STSI4208-9",
+    "topic": "Bagan alir",
+    "ref": "Soal 1 & 2 No. 2",
+    "q": "Dalam notasi Bagan Alir Sistem, simbol apa yang dipakai untuk 'operasi manual' dan 'input via scanner'?",
+    "opts": [
+      "Operasi manual = trapesium; Input via scanner = jajaran genjang",
+      "Operasi manual = persegi; Input via scanner = silinder",
+      "Operasi manual = belah ketupat; Input via scanner = terminator",
+      "Operasi manual = dokumen bergelombang; Input via scanner = lingkaran"
+    ],
+    "ans": 0,
+    "exp": "Trapesium = operasi manual (menyerahkan buku, membayar denda, ambil ulang), jajaran genjang = input/scan, persegi = proses komputer, belah ketupat = keputusan, silinder = basis data.",
+    "img": ""
+  },
+  {
+    "id": "Q-STSI4208-20",
+    "course": "STSI4208",
+    "cardId": "STSI4208-23",
+    "topic": "Bagan alir",
+    "ref": "Soal 1 No. 2",
+    "q": "Sebutkan 4 kolom swimlane dan 4 file database pada Bagan Alir Pengembalian Buku Soal 1 No. 2:",
+    "opts": [
+      "Kolom: Anggota, Petugas Perpustakaan, Sistem (Komputer), Kepala Perpustakaan | File: Data Anggota, Data Peminjaman, Data Denda, Data Buku & Peminjaman",
+      "Kolom: Admin Gudang, Petugas Gudang, Sistem, Kurir | File: Data Order, Data Barang, Data Stok, Data Pengiriman",
+      "Kolom: Pembeli, Admin Penjualan, Picker, Manager | File: D1 Pesanan, D2 DO, D3 Barang, D4 Transaksi",
+      "Kolom: Anggota, Sistem, Bank, Pemasok | File: Data Kartu, Data Rak, Data Denda, Data Kas"
+    ],
+    "ans": 0,
+    "exp": "Bagan Alir Soal 1 No. 2 memakai 4 kolom (Anggota, Petugas Perpustakaan, Sistem, Kepala Perpustakaan) serta 4 silinder file (Data Anggota, Data Peminjaman, Data Denda, Data Buku & Peminjaman).",
+    "img": "images/stsi4208_s1_no2_flowchart.png"
+  },
+  {
+    "id": "Q-STSI4208-21",
+    "course": "STSI4208",
+    "cardId": "STSI4208-11",
+    "topic": "Bagan alir",
+    "ref": "Soal 1 No. 2",
+    "q": "Pada Bagan Alir Pengembalian Buku Soal 1 No. 2, apa yang terjadi pada cabang keputusan 'Terlambat? -> Ya'?",
+    "opts": [
+      "Sistem hitung denda & cetak struk -> Anggota bayar denda -> Petugas input pembayaran -> Sistem catat ke Data Denda -> lanjut update status buku & pinjaman",
+      "Sistem langsung mencetak bukti pengembalian tanpa mencatat denda",
+      "Petugas men-scan ulang kartu anggota dan menghentikan transaksi",
+      "Sistem mengurangi stok buku dan mencetak surat jalan"
+    ],
+    "ans": 0,
+    "exp": "Jika Terlambat? = Ya, sistem menghitung denda dan mencetak struk, anggota membayar, petugas menginput pembayaran, lalu sistem mencatatnya ke Data Denda sebelum memperbarui status kembali/tersedia.",
+    "img": "images/stsi4208_s1_no2_flowchart.png"
+  },
+  {
+    "id": "Q-STSI4208-22",
+    "course": "STSI4208",
+    "cardId": "STSI4208-24",
+    "topic": "Bagan alir",
+    "ref": "Soal 2 No. 2",
+    "q": "Pada Bagan Alir Pengeluaran Barang Soal 2 No. 2, di mana letak dua titik scan dan apa alur saat keputusan 'Sesuai?' bernilai Tidak?",
+    "opts": [
+      "Titik scan: saat ambil barang (Petugas Gudang) & saat muat armada (Kurir); jika Tidak sesuai, sistem beri notifikasi lalu petugas ambil ulang dan scan ulang",
+      "Titik scan: saat menerima resi & saat membuat laporan; jika Tidak sesuai, pesanan dibatalkan",
+      "Titik scan hanya sekali saat barang masuk gudang; jika Tidak sesuai, stok langsung dikurangi",
+      "Titik scan: di kasir pembeli & di kantor pusat; jika Tidak sesuai, cetak bukti pengembalian"
+    ],
+    "ans": 0,
+    "exp": "Scan ke-1 oleh Petugas Gudang saat ambil (jika Tidak sesuai: notifikasi, ambil ulang, scan ulang). Scan ke-2 oleh Kurir saat muat ke armada agar status berubah menjadi 'dalam pengiriman'.",
+    "img": "images/stsi4208_s2_no2_flowchart.png"
+  },
+  {
+    "id": "Q-STSI4208-23",
+    "course": "STSI4208",
+    "cardId": "STSI4208-15",
+    "topic": "Akuisisi",
+    "ref": "Soal 1 & 2 No. 3",
+    "q": "Strategi akuisisi apa yang paling tepat untuk kasus Soal 1 No. 3 dan Soal 2 No. 3 yang sama-sama menyebut 'tidak berdampak besar' dan 'keterbatasan sumber daya'?",
+    "opts": [
+      "Outsourcing, dan organisasi cukup menyiapkan manajer proyek untuk mengawasi kontrak serta SLA",
+      "Pengembangan kustom penuh oleh tim programmer internal",
+      "Membuat sendiri dari awal tanpa vendor agar lebih murah dan cepat",
+      "Paket (package) sebagai pilihan utama walau tidak ada SDM internal untuk implementasi"
+    ],
+    "ans": 0,
+    "exp": "Dua kata kunci 'tidak berdampak besar' (bukan fungsi strategis/inti) dan 'keterbatasan sumber daya' paling sesuai dengan Outsourcing. Organisasi cukup menugaskan manajer proyek mengawasi kontrak dan SLA.",
+    "img": ""
+  },
+  {
+    "id": "Q-STSI4208-24",
+    "course": "STSI4208",
+    "cardId": "STSI4208-25",
+    "topic": "Akuisisi",
+    "ref": "Soal 1 & 2 No. 3",
+    "q": "Menurut kriteria Dennis, Wixom & Roth, mengapa Pengembangan Kustom dan Paket tidak dipilih sebagai jawaban utama pada Soal 1 & 2 No. 3?",
+    "opts": [
+      "Kustom mahal, lama, butuh tim internal untuk fungsi non-inti; Paket tetap membutuhkan SDM internal untuk implementasi, kustomisasi, dan integrasi",
+      "Kustom dilarang pada aplikasi barcode; Paket hanya untuk perusahaan besar di luar negeri",
+      "Kustom lebih cepat daripada paket, tetapi tidak mendukung scanner",
+      "Paket tidak memerlukan konfigurasi apa pun sehingga tidak bisa dipakai di perpustakaan"
+    ],
+    "ans": 0,
+    "exp": "Pengembangan kustom cocok untuk kebutuhan unik/strategis dengan SDM kuat. Paket memang bisa jadi alternatif kedua, tetapi implementasi, kustomisasi, dan integrasinya tetap memerlukan SDM internal yang terbatas.",
+    "img": ""
+  },
+  {
+    "id": "Q-STDA4101-1",
+    "course": "STDA4101",
+    "cardId": "STDA4101-2",
+    "topic": "Regresi",
+    "ref": "V1 No. 1a",
+    "q": "Dari tabel regresi (intercept 35,20; jam belajar X1 = 1,85; kehadiran X2 = 0,42; motivasi X3 = 2,10), persamaan regresi yang benar adalah:",
+    "opts": [
+      "Y_hat = 35,20 + 1,85*X1 + 0,42*X2 + 2,10*X3",
+      "Y_hat = 35,20*X1 + 1,85*X2 + 0,42*X3 + 2,10",
+      "Y_hat = (1,85 + 0,42 + 2,10) * 35,20",
+      "Y_hat = 35,20 - 1,85*X1 - 0,42*X2 - 2,10*X3"
+    ],
+    "ans": 0,
+    "exp": "Intercept (35,20) berdiri sendiri sebagai konstanta, sementara masing-masing koefisien (1,85; 0,42; 2,10) menempel pada variabel X1, X2, dan X3.",
+    "img": ""
+  },
+  {
+    "id": "Q-STDA4101-2",
+    "course": "STDA4101",
+    "cardId": "STDA4101-4",
+    "topic": "Regresi",
+    "ref": "V1 No. 1b",
+    "q": "Pada tingkat signifikansi alpha = 0,05, kapan sebuah variabel independen dalam regresi disebut berpengaruh signifikan?",
+    "opts": [
+      "Jika p-value < 0,05 (atau |t-hitung| > t-tabel sekitar 2), sehingga H0 (beta = 0) ditolak",
+      "Jika p-value > 0,05 dan koefisien mendekati nol",
+      "Jika nilai intercept lebih besar dari koefisien variabel",
+      "Jika R-squared bernilai tepat 1,00"
+    ],
+    "ans": 0,
+    "exp": "Aturan uji parsial: p-value < alpha (0,05) -> tolak H0 -> berpengaruh signifikan. Pada V1 No. 1b, jam belajar (p < 0,001), kehadiran (0,023), dan motivasi (0,017) semuanya signifikan.",
+    "img": ""
+  },
+  {
+    "id": "Q-STDA4101-3",
+    "course": "STDA4101",
+    "cardId": "STDA4101-5",
+    "topic": "Regresi",
+    "ref": "V1 No. 1c",
+    "q": "Apa arti nilai koefisien determinasi R^2 = 0,68 pada model regresi nilai akhir mahasiswa?",
+    "opts": [
+      "68% variasi nilai akhir dijelaskan bersama-sama oleh semua X di model, dan 32% sisanya oleh faktor lain + error",
+      "68% mahasiswa dipastikan lulus dan 32% gagal",
+      "Setiap kenaikan 1 jam belajar langsung menaikkan nilai sebesar 68%",
+      "Model membuktikan hubungan sebab-akibat sebesar 68%"
+    ],
+    "ans": 0,
+    "exp": "R^2 = 0,68 berarti 68% variasi Y dijelaskan secara bersama-sama oleh variabel independen model, sisanya 32% oleh faktor lain di luar model + error. R^2 tinggi tidak membuktikan sebab-akibat.",
+    "img": ""
+  },
+  {
+    "id": "Q-STDA4101-4",
+    "course": "STDA4101",
+    "cardId": "STDA4101-6",
+    "topic": "Visualisasi",
+    "ref": "V1 No. 2a-b",
+    "q": "Untuk memvisualisasikan tren profit bulanan (Jan-Apr) antar tiga wilayah (Kansas, New York, Florida), grafik apa yang paling tepat?",
+    "opts": [
+      "Line chart multi-garis (X = bulan, Y = profit, satu garis per wilayah) dengan temuan NY anjlok 46,7% di April",
+      "Scatter plot karena bulan adalah variabel kontinu acak",
+      "Pie chart tunggal untuk menggabungkan semua bulan dan wilayah",
+      "Histogram frekuensi tanpa sumbu waktu"
+    ],
+    "ans": 0,
+    "exp": "Data deret waktu bulanan dengan perbandingan beberapa wilayah paling tepat memakai line chart multi-garis. Terlihat jelas NY unggul (total 800) lalu jatuh -46,7% di April (225 -> 120), sementara FL terendah tiap bulan.",
+    "img": "images/stda_v1_q2_line.png"
+  },
+  {
+    "id": "Q-STDA4101-5",
+    "course": "STDA4101",
+    "cardId": "STDA4101-7",
+    "topic": "Visualisasi",
+    "ref": "V2 No. 2a-c",
+    "q": "Mengapa hubungan 'jam belajar mandiri vs nilai akhir' dibedakan jenis kelamin digambarkan dengan Scatter Plot dan bukan Line Chart?",
+    "opts": [
+      "Karena kedua variabel utama numerik kontinu (bukan deret waktu) dan fokusnya melihat korelasi, garis tren, serta outlier (M11 & M12)",
+      "Karena scatter plot hanya boleh dipakai untuk data kategori saja",
+      "Karena line chart tidak dapat menampilkan lebih dari dua data",
+      "Karena scatter plot otomatis menghapus outlier seperti M11 dan M12"
+    ],
+    "ans": 0,
+    "exp": "Scatter plot tepat untuk dua variabel numerik (jam belajar & nilai) untuk melihat arah, kekuatan korelasi (r = 0,98 tanpa anomali), dan outlier (M11 dan M12); jenis kelamin dibedakan lewat warna titik.",
+    "img": "images/stda_v2_q2_scatter.png"
+  },
+  {
+    "id": "Q-STDA4101-6",
+    "course": "STDA4101",
+    "cardId": "STDA4101-13",
+    "topic": "Statistik",
+    "ref": "V2 No. 1a-c",
+    "q": "Pada data durasi terurut [5, 7, 8, 8, 10, 12, 14, 15, 18, 48] dengan Q1 = 8, Q3 = 15, IQR = 7, mana batas atas outlier dan dampaknya?",
+    "opts": [
+      "Batas atas = 25,5 (48 adalah outlier), menarik mean ke 14,5 sehingga median (11) lebih mewakili data",
+      "Batas atas = 18, sehingga tidak ada outlier pada data",
+      "Batas atas = 48, sehingga mean dan median bernilai sama persis",
+      "Outlier membuat modus berubah dari 8 menjadi 48"
+    ],
+    "ans": 0,
+    "exp": "Batas atas = Q3 + 1,5 * IQR = 15 + 10,5 = 25,5. Nilai 48 > 25,5 adalah outlier yang menarik mean menjadi 14,5 (vs median 11).",
+    "img": ""
+  },
+  {
+    "id": "Q-STDA4101-7",
+    "course": "STDA4101",
+    "cardId": "STDA4101-17",
+    "topic": "Machine learning",
+    "ref": "V1 No. 3a-b",
+    "q": "Memprediksi IP mahasiswa (rentang angka 0,00-4,00) dari 500 dataset berlabel historis termasuk kategori dan tugas apa?",
+    "opts": [
+      "Supervised Learning dengan tugas Regression",
+      "Unsupervised Learning dengan tugas Clustering",
+      "Supervised Learning dengan tugas Classification",
+      "Reinforcement Learning karena memakai nilai ujian"
+    ],
+    "ans": 0,
+    "exp": "Ada label target IP historis -> Supervised Learning. Targetnya berupa angka kontinu (0,00-4,00) -> Regression (baru menjadi Classification jika targetnya kategori 'berisiko/tidak').",
+    "img": ""
+  },
+  {
+    "id": "Q-STDA4101-8",
+    "course": "STDA4101",
+    "cardId": "STDA4101-20",
+    "topic": "Machine learning",
+    "ref": "V2 No. 3b-c",
+    "q": "Pada kasus K-Means untuk 10.000 lagu tanpa label dengan fitur Tempo (60-200 BPM) dan fitur lain (0-1), mengapa normalisasi fitur wajib dilakukan di awal?",
+    "opts": [
+      "Agar perhitungan jarak Euclidean tidak didominasi oleh skala Tempo yang jauh lebih besar",
+      "Agar 10.000 lagu otomatis mendapat label genre dari Spotify",
+      "Agar jumlah klaster k selalu bernilai 10",
+      "Agar algoritma K-Means berubah menjadi Regression"
+    ],
+    "ans": 0,
+    "exp": "K-Means memakai jarak Euclidean. Tanpa standardisasi/normalisasi, fitur berskala besar seperti Tempo (60-200) akan mendominasi fitur berskala 0-1 (Energy, Acousticness, Danceability).",
+    "img": ""
+  },
+  {
+    "id": "Q-STDA4101-9",
+    "course": "STDA4101",
+    "cardId": "STDA4101-21",
+    "topic": "Text mining",
+    "ref": "V1 & V2 No. 4a",
+    "q": "Urutan empat tahap praproses teks (C-T-F-S) yang benar sebelum membuat matriks Bag of Words adalah:",
+    "opts": [
+      "Case folding -> Tokenizing -> Filtering (stopword removal) -> Stemming",
+      "Tokenizing -> Stemming -> Case folding -> Filtering",
+      "Stemming -> Filtering -> Case folding -> Tokenizing",
+      "Filtering -> Case folding -> Tokenizing -> Stemming"
+    ],
+    "ans": 0,
+    "exp": "Urutan C-T-F-S: Case folding (huruf kecil + buang tanda baca), Tokenizing (pecah kata), Filtering/stopword removal (buang kata umum), dan Stemming (kata dasar).",
+    "img": ""
+  },
+  {
+    "id": "Q-STDA4101-10",
+    "course": "STDA4101",
+    "cardId": "STDA4101-22",
+    "topic": "Text mining",
+    "ref": "V1 & V2 No. 4b-c",
+    "q": "Dalam matriks Bag of Words dan interpretasinya, bagaimana aturan menyusun matriks serta membaca kata tersering dan kata negatif?",
+    "opts": [
+      "Baris = dokumen, kolom = kata vocab, isi sel = frekuensi kemunculan; kata tersering = prioritas utama, kata negatif = sumber keluhan yang diperbaiki",
+      "Baris = kata, kolom = tanggal, isi sel = huruf kapital; kata tersering wajib dihapus",
+      "Semua sel hanya boleh berisi angka 0 atau 1 tanpa baris Total",
+      "Kata negatif diabaikan karena fokus analisis hanya kata positif"
+    ],
+    "ans": 0,
+    "exp": "Matriks BoW disusun per baris dokumen (D1-D3) dan kolom kata + baris Total. Kata tersering menunjukkan aspek prioritas, sedangkan kata negatif menunjukkan sumber keluhan untuk tindakan perbaikan.",
+    "img": ""
+  }
+]
